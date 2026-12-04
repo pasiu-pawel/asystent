@@ -1,0 +1,2856 @@
+<!DOCTYPE html>
+<html lang="pl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0b192c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Asystent Nauczyciela SOSW — Edycja Świąteczna</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: radial-gradient(circle at 15% 10%, #163a36 0%, #0b192c 48%, #1e1024 100%);
+            background-attachment: fixed;
+            color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        /* Delikatna zimowo-matematyczna siatka w tle */
+        .festive-grid-bg {
+            background-image: 
+                radial-gradient(rgba(251, 191, 36, 0.14) 1px, transparent 1px),
+                linear-gradient(to right, rgba(52, 211, 153, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(244, 63, 94, 0.05) 1px, transparent 1px);
+            background-size: 32px 32px, 64px 64px, 64px 64px;
+        }
+
+        /* Świąteczne lampeczki na samej górze */
+        .lights-wire {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            height: 16px;
+            overflow: hidden;
+            pointer-events: none;
+            border-top: 2px solid rgba(251, 191, 36, 0.25);
+        }
+        .light-bulb {
+            width: 8px;
+            height: 11px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            margin-top: -1px;
+            animation: twinkle 2.4s infinite alternate ease-in-out;
+        }
+        .light-bulb:nth-child(4n+1) { background: #fb7185; box-shadow: 0 2px 10px #fb7185; animation-delay: 0s; }
+        .light-bulb:nth-child(4n+2) { background: #fbbf24; box-shadow: 0 2px 10px #fbbf24; animation-delay: 0.6s; }
+        .light-bulb:nth-child(4n+3) { background: #34d399; box-shadow: 0 2px 10px #34d399; animation-delay: 1.2s; }
+        .light-bulb:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 2px 10px #38bdf8; animation-delay: 1.8s; }
+
+        @keyframes twinkle {
+            0% { opacity: 0.45; transform: scale(0.92); }
+            100% { opacity: 1; transform: scale(1.08); }
+        }
+
+        /* Oszronione, kolorowe karty z wysokim kontrastem */
+        .frost-card {
+            background: rgba(15, 25, 42, 0.84);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+        }
+
+        .frost-card-gold {
+            background: linear-gradient(145deg, rgba(16, 42, 44, 0.92), rgba(20, 27, 45, 0.94));
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            box-shadow: 0 12px 32px -8px rgba(251, 191, 36, 0.14);
+        }
+
+        .frost-card-alert {
+            background: linear-gradient(135deg, rgba(136, 19, 55, 0.92), rgba(146, 64, 14, 0.88));
+            border: 1px solid rgba(251, 191, 36, 0.6);
+            box-shadow: 0 10px 28px -5px rgba(244, 63, 94, 0.35);
+        }
+
+        .frost-card-sub {
+            background: linear-gradient(135deg, rgba(67, 56, 202, 0.45), rgba(15, 23, 42, 0.9));
+            border: 1px solid rgba(129, 140, 248, 0.4);
+        }
+
+        /* Pasek przewijania */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(11, 25, 44, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(251, 191, 36, 0.35);
+            border-radius: 9999px;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 14px rgba(251, 191, 36, 0.25); }
+            50% { box-shadow: 0 0 26px rgba(244, 63, 94, 0.45); }
+        }
+        .duty-pulse {
+            animation: pulseGlow 2.4s infinite ease-in-out;
+        }
+
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body class="festive-grid-bg min-h-screen flex flex-col justify-between pb-24 selection:bg-amber-400 selection:text-slate-950">
+
+    <!-- Świąteczny śnieg w tle -->
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- Górny pasek aplikacji -->
+    <header class="sticky top-0 z-30 bg-[#0b192c]/90 backdrop-blur-xl border-b border-amber-400/25">
+        <!-- Łańcuch lampek -->
+        <div class="lights-wire" aria-hidden="true">
+            <span class="light-bulb"></span><span class="light-bulb"></span><span class="light-bulb"></span><span class="light-bulb"></span>
+            <span class="light-bulb"></span><span class="light-bulb"></span><span class="light-bulb"></span><span class="light-bulb"></span>
+            <span class="light-bulb"></span><span class="light-bulb"></span><span class="light-bulb"></span><span class="light-bulb"></span>
+            <span class="light-bulb"></span><span class="light-bulb"></span><span class="light-bulb"></span><span class="light-bulb"></span>
+        </div>
+
+        <div class="max-w-2xl mx-auto px-4 pb-3 pt-1 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-600 via-amber-500 to-emerald-600 flex items-center justify-center shadow-lg shadow-rose-900/40 border border-amber-200/40 shrink-0 text-lg">
+                    🎄
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-bold text-base tracking-tight text-white">Asystent SOSW</h1>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-gradient-to-r from-rose-500/30 to-amber-500/30 text-amber-200 border border-amber-300/40 font-semibold">Zima ✨</span>
+                    </div>
+                    <p id="header-date" class="text-xs text-emerald-200/85 capitalize">Ładowanie daty...</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <!-- Przycisk ustawień dzwonków -->
+                <button onclick="openModal('sound-modal')" id="sound-toggle-btn" class="p-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 hover:bg-amber-500/30 transition flex items-center gap-1" title="Dzwonki dyżurów i przerw">
+                    <span id="sound-status-icon" class="text-sm">🔔</span>
+                </button>
+                <!-- Przycisk Śniegu -->
+                <button onclick="toggleSnow()" id="snow-toggle-btn" class="p-2 rounded-xl bg-sky-500/20 border border-sky-400/35 text-sky-200 hover:bg-sky-500/30 transition" title="Włącz/wyłącz śnieg">
+                    <span class="text-sm">❄️</span>
+                </button>
+                <!-- Przycisk Symulacji Godziny -->
+                <button onclick="openModal('sim-modal')" id="sim-badge-btn" class="px-2.5 py-2 rounded-xl bg-emerald-950/80 border border-emerald-400/35 text-xs font-medium text-emerald-200 hover:border-amber-400/60 transition flex items-center gap-1.5" title="Symuluj dowolną godzinę">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" id="live-dot"></span>
+                    <span id="sim-btn-label">Na żywo</span>
+                </button>
+                <!-- Przycisk Instalacji PWA -->
+                <button onclick="openModal('install-modal')" class="p-2 rounded-xl bg-rose-500/20 border border-rose-400/35 text-rose-200 hover:bg-rose-500/30 transition" title="Zapisz na telefonie">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Główny kontener widoków -->
+    <main class="relative z-10 max-w-2xl w-full mx-auto px-4 pt-4 space-y-5 flex-1">
+
+        <!-- ==================== WIDOK 1: TERAZ (DASHBOARD NA ŻYWO) ==================== -->
+        <section id="view-now" class="space-y-4">
+            
+            <!-- Główna karta zegara i statusu -->
+            <div class="frost-card-gold rounded-3xl p-5 relative overflow-hidden">
+                <div class="absolute -right-4 -top-4 text-6xl opacity-15 pointer-events-none select-none">❄️</div>
+                <div class="absolute right-12 bottom-2 text-4xl opacity-10 pointer-events-none select-none">✨</div>
+
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <span id="now-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/40">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+                            Trwają zajęcia
+                        </span>
+                        <h2 id="now-main-title" class="text-2xl font-extrabold text-white mt-2.5 tracking-tight">Ładowanie...</h2>
+                        <p id="now-subtitle" class="text-sm text-amber-100/85 mt-0.5">Sprawdzanie Twojego planu...</p>
+                    </div>
+                    <div class="text-right shrink-0 bg-slate-950/60 px-3 py-2 rounded-2xl border border-amber-400/25">
+                        <div id="live-clock" class="font-mono text-2xl sm:text-3xl font-bold text-amber-300 tracking-tight">00:00:00</div>
+                        <div id="now-day-name" class="text-[11px] font-semibold text-emerald-300 uppercase tracking-wider mt-0.5">Poniedziałek</div>
+                    </div>
+                </div>
+
+                <!-- Pasek postępu i odliczanie -->
+                <div class="mt-5 pt-4 border-t border-amber-400/20">
+                    <div class="flex justify-between items-end mb-2">
+                        <span id="countdown-label" class="text-xs font-medium text-slate-200">Do końca pozostało:</span>
+                        <span id="countdown-timer" class="font-mono text-xl font-bold text-rose-300">-- min -- s</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-950/90 rounded-full overflow-hidden border border-white/15 p-0.5">
+                        <div id="now-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="flex justify-between text-[11px] text-slate-300/80 font-mono mt-1.5">
+                        <span id="now-start-time">--:--</span>
+                        <span id="now-end-time">--:--</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alert dyżuru (pokazuje się automatycznie, gdy trwa dyżur lub zaraz się zaczyna) -->
+            <div id="duty-alert-card" class="hidden frost-card-alert duty-pulse rounded-3xl p-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-400/25 border border-amber-300/50 flex items-center justify-center shrink-0 text-2xl">
+                        🔔
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-amber-200">Twój dyżur śródlekcyjny!</div>
+                        <div id="duty-alert-text" class="text-base font-bold text-white mt-0.5">Parter (08:45 – 08:55)</div>
+                        <div id="duty-alert-sub" class="text-xs text-rose-100 mt-0.5">Sprawdź korytarz w wyznaczonej strefie.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Przypomnienie o zastępstwie / oddelegowaniu na dziś lub jutro -->
+            <div id="sub-alert-card" class="hidden frost-card-sub rounded-3xl p-4">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-500/30 border border-indigo-300/40 flex items-center justify-center shrink-0 text-xl">
+                        📋
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-200">Zastępstwa i oddelegowania (Dziś / Jutro)</div>
+                        <div id="sub-alert-list" class="space-y-1.5 mt-1.5"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Co dalej dzisiaj (z wpisanych przez Ciebie pozycji) -->
+            <div class="frost-card rounded-3xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                        <span>🎁</span> Twoje wpisane zajęcia i dyżury dzisiaj
+                    </h3>
+                    <button onclick="openAddLessonModal()" class="text-xs font-semibold px-3 py-1 rounded-xl bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 hover:bg-emerald-500/35 transition">
+                        + Dodaj wpis
+                    </button>
+                </div>
+                <div id="today-entered-list" class="space-y-2.5">
+                    <!-- Wypełniane dynamicznie -->
+                </div>
+            </div>
+
+            <!-- Szybkie odliczanie do świąt -->
+            <div class="frost-card rounded-3xl p-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500/30 to-amber-500/30 border border-rose-400/40 flex items-center justify-center text-xl shrink-0">
+                        🎅
+                    </div>
+                    <div>
+                        <div class="text-xs font-medium text-rose-200">Najbliższe wolne / wydarzenie</div>
+                        <div id="mini-next-event-name" class="text-sm font-bold text-white">Przerwa świąteczna</div>
+                    </div>
+                </div>
+                <div class="text-right shrink-0">
+                    <span id="mini-next-event-days" class="font-mono text-xl font-extrabold text-amber-300">--</span>
+                    <span class="text-xs text-slate-300 block">dni nauki</span>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ==================== WIDOK 2: MÓJ PLAN (TYLKO WPISANE ZAJĘCIA) ==================== -->
+        <section id="view-plan" class="hidden space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+                        <span>🎄</span> Mój Plan Zajęć
+                    </h2>
+                    <p class="text-xs text-emerald-200/80">Wyświetlane są wyłącznie Twoje wpisane zajęcia</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="openAddLessonModal()" class="px-3.5 py-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-950/50 hover:brightness-110 transition">
+                        + Dodaj zajęcia
+                    </button>
+                    <button onclick="openModal('clear-modal')" class="p-2 rounded-xl frost-card text-slate-300 hover:text-rose-300 transition" title="Opcje czyszczenia">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Wybór dnia tygodnia -->
+            <div class="grid grid-cols-5 gap-1.5 frost-card p-1.5 rounded-2xl">
+                <button onclick="selectPlanDay(1)" id="day-tab-1" class="day-tab py-2.5 rounded-xl text-xs font-bold transition">Pon</button>
+                <button onclick="selectPlanDay(2)" id="day-tab-2" class="day-tab py-2.5 rounded-xl text-xs font-bold transition">Wt</button>
+                <button onclick="selectPlanDay(3)" id="day-tab-3" class="day-tab py-2.5 rounded-xl text-xs font-bold transition">Śr</button>
+                <button onclick="selectPlanDay(4)" id="day-tab-4" class="day-tab py-2.5 rounded-xl text-xs font-bold transition">Czw</button>
+                <button onclick="selectPlanDay(5)" id="day-tab-5" class="day-tab py-2.5 rounded-xl text-xs font-bold transition">Pt</button>
+            </div>
+
+            <!-- Lista wpisanych zajęć dla wybranego dnia -->
+            <div id="plan-items-container" class="space-y-2.5">
+                <!-- Wypełniane dynamicznie -->
+            </div>
+        </section>
+
+        <!-- ==================== WIDOK 3: MOJE DYŻURY (TYLKO WPISANE) ==================== -->
+        <section id="view-duties" class="hidden space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+                        <span>🔔</span> Moje Dyżury
+                    </h2>
+                    <p class="text-xs text-amber-200/85">Wpisz własne godziny dyżurów śródlekcyjnych</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="openModal('sound-modal')" class="px-3 py-2 rounded-2xl bg-amber-500/20 border border-amber-400/40 text-amber-200 font-bold text-xs hover:bg-amber-500/30 transition">
+                        🔊 Dzwonek
+                    </button>
+                    <button onclick="openAddDutyModal()" class="px-3.5 py-2 rounded-2xl bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 font-bold text-xs shadow-lg shadow-rose-950/50 hover:brightness-110 transition">
+                        + Dodaj dyżur
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filtr dni dla dyżurów -->
+            <div class="flex gap-1.5 overflow-x-auto pb-1">
+                <button onclick="selectDutyFilter('all')" id="duty-filter-all" class="duty-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">Wszystkie dni</button>
+                <button onclick="selectDutyFilter(1)" id="duty-filter-1" class="duty-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">Pon</button>
+                <button onclick="selectDutyFilter(2)" id="duty-filter-2" class="duty-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">Wt</button>
+                <button onclick="selectDutyFilter(3)" id="duty-filter-3" class="duty-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">Śr</button>
+                <button onclick="selectDutyFilter(4)" id="duty-filter-4" class="duty-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">Czw</button>
+                <button onclick="selectDutyFilter(5)" id="duty-filter-5" class="duty-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">Pt</button>
+            </div>
+
+            <!-- Lista wpisanych dyżurów -->
+            <div id="duties-list-container" class="space-y-2.5">
+                <!-- Wypełniane dynamicznie -->
+            </div>
+        </section>
+
+        <!-- ==================== WIDOK 4: GODZINY PRACY SOSW (ŚCIĄGAWKA) ==================== -->
+        <section id="view-bells" class="hidden space-y-4">
+            <div>
+                <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+                    <span>🕰️</span> Godziny Pracy SOSW
+                </h2>
+                <p class="text-xs text-sky-200/85">Oficjalny rozkład dzwonków, rewalidacji i świetlicy</p>
+            </div>
+
+            <!-- Godziny lekcyjne i przerwy -->
+            <div class="frost-card rounded-3xl p-4 space-y-2.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+                    <span>🎄</span> Godziny lekcyjne i przerwy
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                    <div class="flex justify-between items-center p-2.5 rounded-xl bg-emerald-950/60 border border-emerald-400/25">
+                        <span class="font-bold text-emerald-200">1. 08:00 – 08:45</span>
+                        <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-200 font-mono text-[11px]">przerwa 10m</span>
+                    </div>
+                    <div class="flex justify-between items-center p-2.5 rounded-xl bg-emerald-950/60 border border-emerald-400/25">
+                        <span class="font-bold text-emerald-200">2. 08:55 – 09:40</span>
+                        <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-200 font-mono text-[11px]">przerwa 10m</span>
+                    </div>
+                    <div class="flex justify-between items-center p-2.5 rounded-xl bg-emerald-950/60 border border-emerald-400/25">
+                        <span class="font-bold text-emerald-200">3. 09:50 – 10:35</span>
+                        <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-200 font-mono text-[11px]">przerwa 10m</span>
+                    </div>
+                    <div class="flex justify-between items-center p-2.5 rounded-xl bg-emerald-950/60 border border-emerald-400/25">
+                        <span class="font-bold text-emerald-200">4. 10:45 – 11:30</span>
+                        <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-200 font-mono text-[11px]">przerwa 10m</span>
+                    </div>
+                    <div class="flex justify-between items-center p-2.5 rounded-xl bg-emerald-950/60 border border-emerald-400/25">
+                        <span class="font-bold text-emerald-200">5. 11:40 – 12:25</span>
+                        <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-200 font-mono text-[11px]">przerwa 10m</span>
+                    </div>
+                    <div class="flex justify-between items-center p-2.5 rounded-xl bg-emerald-950/60 border border-emerald-400/25">
+                        <span class="font-bold text-emerald-200">6. 12:35 – 13:20</span>
+                        <span class="px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-200 font-mono text-[11px]">przerwa 5m</span>
+                    </div>
+                    <div class="flex justify-between items-center p-2.5 rounded-xl bg-emerald-950/60 border border-emerald-400/25">
+                        <span class="font-bold text-emerald-200">7. 13:25 – 14:10</span>
+                        <span class="px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-200 font-mono text-[11px]">przerwa 5m</span>
+                    </div>
+                    <div class="flex justify-between items-center p-2.5 rounded-xl bg-emerald-950/60 border border-emerald-400/25">
+                        <span class="font-bold text-emerald-200">8. 14:15 – 15:00</span>
+                        <span class="text-slate-400 font-mono text-[11px]">koniec</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rewalidacja i Świetlica -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="frost-card rounded-3xl p-4 space-y-2 border-rose-400/30">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-rose-300 flex items-center gap-1.5">
+                        <span>🎁</span> Godziny rewalidacji
+                    </h3>
+                    <div class="space-y-1.5 text-xs font-mono text-rose-100">
+                        <div class="p-2 rounded-xl bg-rose-950/50 border border-rose-400/25">1. 07:45 – 08:45</div>
+                        <div class="p-2 rounded-xl bg-rose-950/50 border border-rose-400/25">2. 08:45 – 09:45</div>
+                        <div class="p-2 rounded-xl bg-rose-950/50 border border-rose-400/25">3. 09:45 – 10:45</div>
+                        <div class="p-2 rounded-xl bg-rose-950/50 border border-rose-400/25">4. 10:45 – 11:30</div>
+                        <div class="p-2 rounded-xl bg-rose-950/50 border border-rose-400/25">5. 11:35 – 12:35</div>
+                    </div>
+                </div>
+
+                <div class="frost-card rounded-3xl p-4 space-y-2 border-sky-400/30">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
+                        <span>❄️</span> Godziny pracy świetlicy
+                    </h3>
+                    <div class="space-y-1.5 text-xs font-mono text-sky-100">
+                        <div class="p-2 rounded-xl bg-sky-950/50 border border-sky-400/25">Rano I: 06:45 – 07:45</div>
+                        <div class="p-2 rounded-xl bg-sky-950/50 border border-sky-400/25">Rano II: 07:30 – 08:00</div>
+                        <div class="p-2 rounded-xl bg-sky-950/50 border border-sky-400/25">Popołudnie: 12:25 – 15:25</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== WIDOK 5: KALENDARZ, ZASTĘPSTWA I ODDELEGOWANIA ==================== -->
+        <section id="view-calendar" class="hidden space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+                        <span>📅</span> Kalendarz i Zastępstwa
+                    </h2>
+                    <p class="text-xs text-amber-200/80">Zastępstwa, oddelegowania oraz odliczanie dni</p>
+                </div>
+                <select id="voivodeship-select" onchange="changeVoivodeship(this.value)" class="frost-card text-xs text-amber-200 font-semibold rounded-xl px-2.5 py-2 border border-amber-400/35 focus:outline-none">
+                    <option value="lodzkie">Ferie: Łódzkie / Lubelskie</option>
+                    <option value="mazowieckie">Ferie: Mazowieckie / Pomorskie</option>
+                    <option value="malopolskie">Ferie: Małopolskie / Wielkopolskie</option>
+                    <option value="dolnoslaskie">Ferie: Dolnośląskie / Opolskie</option>
+                </select>
+            </div>
+
+            <!-- Sekcja: Ewidencja Zastępstw i Oddelegowań -->
+            <div class="frost-card rounded-3xl p-4 space-y-3 border-indigo-400/35">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+                            <span>📋</span> Zastępstwa i Oddelegowania
+                        </h3>
+                        <p id="sub-month-summary" class="text-[11px] text-indigo-200 mt-0.5">W tym miesiącu: 0 godz. zastępstw • 0 oddelegowań</p>
+                    </div>
+                    <button onclick="openAddSubModal()" class="px-3.5 py-2 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold text-xs shadow-lg shadow-indigo-950/60 hover:brightness-110 transition shrink-0">
+                        + Wpisz
+                    </button>
+                </div>
+
+                <div id="substitutions-list" class="space-y-2">
+                    <!-- Wypełniane dynamicznie -->
+                </div>
+            </div>
+
+            <!-- Główne podsumowanie do wakacji -->
+            <div class="frost-card-gold rounded-3xl p-5">
+                <div class="flex justify-between items-center mb-3">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Postęp roku szkolnego 2026/2027</span>
+                    <span id="school-year-percent" class="font-mono text-sm font-extrabold text-emerald-300">0%</span>
+                </div>
+                <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden p-0.5 border border-amber-400/25">
+                    <div id="school-year-bar" class="h-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400 rounded-full" style="width: 32%"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 mt-4">
+                    <div class="bg-slate-950/65 rounded-2xl p-3 border border-white/10">
+                        <div class="text-[11px] text-slate-300">Dni nauki do wakacji</div>
+                        <div id="cal-school-days-left" class="font-mono text-2xl font-extrabold text-white mt-0.5">--</div>
+                    </div>
+                    <div class="bg-slate-950/65 rounded-2xl p-3 border border-white/10">
+                        <div class="text-[11px] text-slate-300">Dni kalendarzowe</div>
+                        <div id="cal-total-days-left" class="font-mono text-2xl font-extrabold text-amber-300 mt-0.5">--</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista wydarzeń i dni wolnych (w tym wplecione zastępstwa i oddelegowania) -->
+            <div class="flex items-center justify-between pt-1">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">Kalendarz wydarzeń, wolnego i zastępstw</h3>
+                <button onclick="openModal('add-event-modal')" class="text-xs font-semibold text-emerald-300 hover:text-emerald-200">+ Dodaj wydarzenie</button>
+            </div>
+            <div id="calendar-events-list" class="space-y-2.5">
+                <!-- Wypełniane dynamicznie -->
+            </div>
+        </section>
+
+        <!-- ==================== WIDOK 6: KARTA PRACY (UPROSZCZONA NA TELEFON) ==================== -->
+        <section id="view-workcard" class="hidden space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+                        <span>📊</span> Karta Pracy
+                    </h2>
+                    <p class="text-xs text-emerald-200/85">Automatyczne wyliczenia etatu, ponadwymiarowych i zastępstw</p>
+                </div>
+                <button onclick="autoFillWorkCardFromPlan()" class="px-3 py-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-extrabold text-xs shadow-lg hover:brightness-110 transition shrink-0">
+                    ⚡ Wczytaj z planu
+                </button>
+            </div>
+
+            <!-- Wybór miesiąca, roku i parametrów etatu -->
+            <div class="frost-card-gold rounded-3xl p-4 space-y-3">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 mb-1">Miesiąc</label>
+                        <select id="wc-month-select" onchange="changeWorkCardPeriod()" class="w-full bg-slate-950/90 border border-amber-400/30 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none">
+                            <option value="1">Styczeń</option>
+                            <option value="2">Luty</option>
+                            <option value="3">Marzec</option>
+                            <option value="4">Kwiecień</option>
+                            <option value="5">Maj</option>
+                            <option value="6">Czerwiec</option>
+                            <option value="7">Lipiec</option>
+                            <option value="8">Sierpień</option>
+                            <option value="9">Wrzesień</option>
+                            <option value="10">Październik</option>
+                            <option value="11">Listopad</option>
+                            <option value="12">Grudzień</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 mb-1">Rok</label>
+                        <select id="wc-year-select" onchange="changeWorkCardPeriod()" class="w-full bg-slate-950/90 border border-amber-400/30 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none">
+                            <option value="2025">2025</option>
+                            <option value="2026">2026</option>
+                            <option value="2027">2027</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Kompaktowe parametry etatu -->
+                <div class="grid grid-cols-3 gap-2 pt-1">
+                    <div class="bg-slate-950/75 p-2.5 rounded-2xl border border-blue-400/30">
+                        <label class="block text-[10px] font-bold text-blue-300">Etat (Pensum)</label>
+                        <input type="number" step="0.5" min="1" max="40" id="wc-etat-input" oninput="updateWorkCardParams()" class="w-full mt-1 bg-transparent font-mono text-base font-extrabold text-white focus:outline-none">
+                    </div>
+                    <div class="bg-slate-950/75 p-2.5 rounded-2xl border border-emerald-400/30">
+                        <label class="block text-[10px] font-bold text-emerald-300">Limit ponadw.</label>
+                        <input type="number" step="0.5" min="0" max="30" id="wc-cap-input" oninput="updateWorkCardParams()" class="w-full mt-1 bg-transparent font-mono text-base font-extrabold text-white focus:outline-none">
+                    </div>
+                    <div class="bg-slate-950/75 p-2.5 rounded-2xl border border-amber-400/30">
+                        <label class="block text-[10px] font-bold text-amber-300">Źródło P</label>
+                        <select id="wc-prio-select" onchange="updateWorkCardParams()" class="w-full mt-1 bg-slate-900 text-xs font-extrabold text-amber-200 rounded-lg py-1 focus:outline-none">
+                            <option value="u">u (umiark.)</option>
+                            <option value="l">l (lekki)</option>
+                            <option value="g">g (głęboki)</option>
+                            <option value="seq">l → u → g</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Szybkie akcje dla karty -->
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <button onclick="copyWorkCardFirstWeek()" class="flex-1 py-2 px-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-[11px] font-bold text-amber-200 transition">
+                        📋 Powiel 1. tydzień
+                    </button>
+                    <button onclick="clearWorkCardMonth()" class="py-2 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-[11px] font-bold text-rose-200 border border-rose-500/30 transition">
+                        Wyczyść m-c
+                    </button>
+                </div>
+            </div>
+
+            <!-- Podsumowanie miesięczne (zawsze czytelne na górze) -->
+            <div class="frost-card rounded-3xl p-4 space-y-3 border-amber-400/35">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Podsumowanie miesiąca</h3>
+                    <span id="wc-total-all-badge" class="font-mono text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950">Razem: 0h</span>
+                </div>
+
+                <!-- 3 główne kafelki E / P / Z -->
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="p-2.5 rounded-2xl bg-blue-950/70 border border-blue-400/35">
+                        <div class="text-[10px] font-bold uppercase text-blue-300">E (Etat)</div>
+                        <div id="wc-sum-E" class="font-mono text-xl font-extrabold text-white mt-0.5">0</div>
+                    </div>
+                    <div class="p-2.5 rounded-2xl bg-emerald-950/70 border border-emerald-400/35">
+                        <div class="text-[10px] font-bold uppercase text-emerald-300">P (Ponadw.)</div>
+                        <div id="wc-sum-P" class="font-mono text-xl font-extrabold text-emerald-200 mt-0.5">0</div>
+                    </div>
+                    <div class="p-2.5 rounded-2xl bg-amber-950/70 border border-amber-400/35">
+                        <div class="text-[10px] font-bold uppercase text-amber-300">Z (Zastęp.)</div>
+                        <div id="wc-sum-Z" class="font-mono text-xl font-extrabold text-amber-200 mt-0.5">0</div>
+                    </div>
+                </div>
+
+                <!-- Rozbicie na stopnie l / u / g -->
+                <div class="overflow-hidden rounded-2xl border border-white/15">
+                    <table class="w-full text-xs text-center border-collapse">
+                        <thead>
+                            <tr class="bg-slate-950/90 text-[11px] font-bold text-slate-300 border-b border-white/10">
+                                <th class="py-1.5 px-2.5 text-left">Stopień</th>
+                                <th class="py-1.5 px-2 text-blue-300">E (Etat)</th>
+                                <th class="py-1.5 px-2 text-emerald-300">P (Ponadw.)</th>
+                                <th class="py-1.5 px-2 text-amber-300">Z (Zast.)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="wc-summary-levels-body" class="divide-y divide-white/10 bg-slate-900/50 font-mono">
+                            <!-- Wypełniane dynamicznie -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Karty tygodniowe (wyłącznie godziny z planu P z bezpośrednim widokiem l / u / g) -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between px-1">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">1. Godziny z planu (P) — stopnie l / u / g</h3>
+                    <span class="text-[11px] text-slate-400">Dotknij statusu dnia, aby zmienić</span>
+                </div>
+                <div id="wc-weeks-container" class="space-y-3">
+                    <!-- Wypełniane dynamicznie -->
+                </div>
+            </div>
+
+            <!-- Osobna sekcja dla Zastępstw (Z) w tym miesiącu -->
+            <div class="frost-card rounded-3xl p-4 space-y-3 border-amber-400/35">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                            <span>📋</span> 2. Zastępstwa doraźne (Z) w miesiącu
+                        </h3>
+                        <p class="text-[11px] text-slate-300 mt-0.5">Osobna lista zastępstw z podziałem na stopień l / u / g</p>
+                    </div>
+                    <button type="button" onclick="openWcZModal()" class="px-3 py-2 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs shadow-md hover:brightness-110 transition shrink-0">
+                        + Dodaj Z
+                    </button>
+                </div>
+
+                <div id="wc-z-list-container" class="space-y-2">
+                    <!-- Wypełniane dynamicznie -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MODAL: DODAJ ZASTĘPSTWO DO KARTY PRACY (Z) ==================== -->
+    <div id="wc-z-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="frost-card-gold w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-amber-400/20 pb-3">
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">Karta pracy • Kolumna Z</span>
+                    <h3 class="text-base font-extrabold text-white mt-0.5">Dodaj godziny zastępstw (Z)</h3>
+                </div>
+                <button onclick="closeModal('wc-z-modal')" class="p-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-white">✕</button>
+            </div>
+
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-200 mb-1">Dzień roboczy w wybranym miesiącu</label>
+                    <select id="wc-z-day-select" class="w-full bg-slate-950/90 border border-amber-400/35 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none">
+                        <!-- Wypełniane dynamicznie -->
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-200 mb-1.5">Stopień niepełnosprawności (l / u / g)</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="selectWcZModalLevel('l')" id="wc-z-lvl-l" class="py-2.5 rounded-xl text-xs font-extrabold border transition">l (lekki)</button>
+                        <button type="button" onclick="selectWcZModalLevel('u')" id="wc-z-lvl-u" class="py-2.5 rounded-xl text-xs font-extrabold border transition">u (umiark.)</button>
+                        <button type="button" onclick="selectWcZModalLevel('g')" id="wc-z-lvl-g" class="py-2.5 rounded-xl text-xs font-extrabold border transition">g (głęboki)</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-200 mb-1">Liczba godzin zastępstw (Z)</label>
+                    <input type="number" step="0.5" min="0.5" max="15" id="wc-z-hours-input" value="1" class="w-full bg-slate-950/90 border border-amber-400/35 rounded-xl px-3.5 py-2.5 text-base font-mono font-bold text-amber-200 focus:border-amber-400 focus:outline-none">
+                </div>
+            </div>
+
+            <button type="button" onclick="saveWcZEntry()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-sm font-extrabold hover:brightness-110 transition shadow-lg">
+                Zapisz zastępstwo w karcie
+            </button>
+        </div>
+    </div>
+
+    <!-- Dolny pasek nawigacji (6 zakładek dopasowanych pod kciuk) -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-[#0b192c]/95 backdrop-blur-xl border-t border-amber-400/25 pb-safe">
+        <div class="max-w-2xl mx-auto grid grid-cols-6 h-16 px-0.5">
+            <button onclick="switchTab('now')" id="nav-now" class="nav-btn flex flex-col items-center justify-center gap-1 text-amber-300 transition">
+                <span class="text-base leading-none">⏱️</span>
+                <span class="text-[10px] font-bold">Teraz</span>
+            </button>
+            <button onclick="switchTab('plan')" id="nav-plan" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-white transition">
+                <span class="text-base leading-none">🎄</span>
+                <span class="text-[10px] font-bold">Plan</span>
+            </button>
+            <button onclick="switchTab('duties')" id="nav-duties" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-white transition">
+                <span class="text-base leading-none">🔔</span>
+                <span class="text-[10px] font-bold">Dyżury</span>
+            </button>
+            <button onclick="switchTab('workcard')" id="nav-workcard" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-white transition">
+                <span class="text-base leading-none">📊</span>
+                <span class="text-[10px] font-bold">Karta</span>
+            </button>
+            <button onclick="switchTab('bells')" id="nav-bells" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-white transition">
+                <span class="text-base leading-none">🕰️</span>
+                <span class="text-[10px] font-bold">SOSW</span>
+            </button>
+            <button onclick="switchTab('calendar')" id="nav-calendar" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-white transition">
+                <span class="text-base leading-none">📅</span>
+                <span class="text-[10px] font-bold">Rok</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== MODAL: DODAJ / EDYTUJ ZAJĘCIA (Z WŁASNYMI GODZINAMI) ==================== -->
+    <div id="lesson-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="frost-card-gold w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-amber-400/20 pb-3">
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">Wpisz własne godziny</span>
+                    <h3 id="lesson-modal-title" class="text-base font-extrabold text-white mt-0.5">Dodaj zajęcia</h3>
+                </div>
+                <button onclick="closeModal('lesson-modal')" class="p-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-white">✕</button>
+            </div>
+
+            <div class="space-y-3">
+                <!-- Dzień tygodnia -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-200 mb-1">Dzień tygodnia</label>
+                    <select id="lesson-day-select" class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none">
+                        <option value="1">Poniedziałek</option>
+                        <option value="2">Wtorek</option>
+                        <option value="3">Środa</option>
+                        <option value="4">Czwartek</option>
+                        <option value="5">Piątek</option>
+                    </select>
+                </div>
+
+                <!-- Typ zajęć -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-200 mb-1">Rodzaj zajęć</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="setLessonCategory('lesson')" id="cat-btn-lesson" class="cat-btn py-2 rounded-xl text-xs font-bold border transition">🎄 Lekcja</button>
+                        <button type="button" onclick="setLessonCategory('rewalidacja')" id="cat-btn-rewalidacja" class="cat-btn py-2 rounded-xl text-xs font-bold border transition">🎁 Rewalidacja</button>
+                        <button type="button" onclick="setLessonCategory('swietlica')" id="cat-btn-swietlica" class="cat-btn py-2 rounded-xl text-xs font-bold border transition">❄️ Świetlica</button>
+                    </div>
+                </div>
+
+                <!-- Własne godziny Od - Do + Szybki wybór -->
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-xs font-semibold text-slate-200">Godziny (Od – Do)</label>
+                        <span class="text-[11px] text-amber-300">Wpisz ręcznie lub wybierz poniżej</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <input type="time" id="lesson-start-input" value="08:00" class="w-full bg-slate-950/90 border border-amber-400/35 rounded-xl px-3 py-2.5 text-sm font-mono text-white focus:border-amber-400 focus:outline-none">
+                        <input type="time" id="lesson-end-input" value="08:45" class="w-full bg-slate-950/90 border border-amber-400/35 rounded-xl px-3 py-2.5 text-sm font-mono text-white focus:border-amber-400 focus:outline-none">
+                    </div>
+                    <!-- Szybkie przyciski godzin SOSW -->
+                    <div id="lesson-quick-presets" class="flex gap-1.5 overflow-x-auto pt-2 pb-1">
+                        <!-- Wypełniane dynamicznie zależnie od kategorii -->
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-200 mb-1">Przedmiot / Nazwa zajęć</label>
+                    <input type="text" id="lesson-subject-input" placeholder="Wpisz przedmiot (np. Matematyka, Rewalidacja...)" class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-200 mb-1">Klasa / Uczeń</label>
+                        <input type="text" id="lesson-class-input" placeholder="np. 6a SOSW" class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-200 mb-1">Sala</label>
+                        <input type="text" id="lesson-room-input" placeholder="np. s. 12" class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-200 mb-1">Notatka (opcjonalnie)</label>
+                    <input type="text" id="lesson-note-input" placeholder="np. Kartkówka, pomoce dydaktyczne" class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none">
+                </div>
+            </div>
+
+            <div class="flex gap-2.5 pt-2">
+                <button id="delete-lesson-btn" onclick="deleteCurrentLesson()" class="hidden px-4 py-3 rounded-2xl bg-rose-500/20 text-rose-200 border border-rose-500/40 text-xs font-bold hover:bg-rose-500/30 transition">
+                    Usuń
+                </button>
+                <button onclick="saveLesson()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 text-sm font-extrabold hover:brightness-110 transition shadow-lg">
+                    Zapisz w planie
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: DODAJ / EDYTUJ DYŻUR (WŁASNE GODZINY) ==================== -->
+    <div id="duty-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="frost-card-gold w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-amber-400/20 pb-3">
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">Harmonogram dyżurów</span>
+                    <h3 id="duty-modal-title" class="text-base font-extrabold text-white mt-0.5">Dodaj własny dyżur</h3>
+                </div>
+                <button onclick="closeModal('duty-modal')" class="p-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-white">✕</button>
+            </div>
+
+            <div class="space-y-3">
+                <!-- Wybór dni tygodnia (można zaznaczyć kilka naraz) -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-200 mb-1.5">Dni tygodnia (możesz zaznaczyć kilka)</label>
+                    <div class="grid grid-cols-5 gap-1.5">
+                        <button type="button" onclick="toggleDutyModalDay(1)" id="duty-mday-1" class="duty-mday-btn py-2 rounded-xl text-xs font-bold border transition">Pon</button>
+                        <button type="button" onclick="toggleDutyModalDay(2)" id="duty-mday-2" class="duty-mday-btn py-2 rounded-xl text-xs font-bold border transition">Wt</button>
+                        <button type="button" onclick="toggleDutyModalDay(3)" id="duty-mday-3" class="duty-mday-btn py-2 rounded-xl text-xs font-bold border transition">Śr</button>
+                        <button type="button" onclick="toggleDutyModalDay(4)" id="duty-mday-4" class="duty-mday-btn py-2 rounded-xl text-xs font-bold border transition">Czw</button>
+                        <button type="button" onclick="toggleDutyModalDay(5)" id="duty-mday-5" class="duty-mday-btn py-2 rounded-xl text-xs font-bold border transition">Pt</button>
+                    </div>
+                </div>
+
+                <!-- Godziny dyżuru -->
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-xs font-semibold text-slate-200">Godziny dyżuru (Od – Do)</label>
+                        <span class="text-[11px] text-amber-300">Wpisz lub wybierz przerwę</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <input type="time" id="duty-start-input" value="08:45" class="w-full bg-slate-950/90 border border-amber-400/35 rounded-xl px-3 py-2.5 text-sm font-mono text-white focus:border-amber-400 focus:outline-none">
+                        <input type="time" id="duty-end-input" value="08:55" class="w-full bg-slate-950/90 border border-amber-400/35 rounded-xl px-3 py-2.5 text-sm font-mono text-white focus:border-amber-400 focus:outline-none">
+                    </div>
+                    <!-- Szybkie przerwy z dokumentu SOSW -->
+                    <div class="flex gap-1.5 overflow-x-auto pt-2 pb-1">
+                        <button type="button" onclick="setDutyTime('07:45','08:00')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-amber-400/25 text-[11px] font-mono text-amber-200 shrink-0">07:45-08:00</button>
+                        <button type="button" onclick="setDutyTime('08:45','08:55')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-amber-400/25 text-[11px] font-mono text-amber-200 shrink-0">08:45-08:55</button>
+                        <button type="button" onclick="setDutyTime('09:40','09:50')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-amber-400/25 text-[11px] font-mono text-amber-200 shrink-0">09:40-09:50</button>
+                        <button type="button" onclick="setDutyTime('10:35','10:45')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-amber-400/25 text-[11px] font-mono text-amber-200 shrink-0">10:35-10:45</button>
+                        <button type="button" onclick="setDutyTime('11:30','11:40')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-amber-400/25 text-[11px] font-mono text-amber-200 shrink-0">11:30-11:40</button>
+                        <button type="button" onclick="setDutyTime('12:25','12:35')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-amber-400/25 text-[11px] font-mono text-amber-200 shrink-0">12:25-12:35</button>
+                        <button type="button" onclick="setDutyTime('13:20','13:25')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-amber-400/25 text-[11px] font-mono text-amber-200 shrink-0">13:20-13:25</button>
+                        <button type="button" onclick="setDutyTime('14:10','14:15')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-amber-400/25 text-[11px] font-mono text-amber-200 shrink-0">14:10-14:15</button>
+                    </div>
+                </div>
+
+                <!-- Miejsce dyżuru (bez szatni) -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-200 mb-1">Miejsce dyżuru</label>
+                    <div class="flex gap-2 mb-2">
+                        <button type="button" onclick="document.getElementById('duty-place-input').value='Parter'" class="flex-1 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-xs font-bold text-amber-200 hover:bg-amber-500/30">Parter</button>
+                        <button type="button" onclick="document.getElementById('duty-place-input').value='Piętro'" class="flex-1 py-2 rounded-xl bg-rose-500/20 border border-rose-400/40 text-xs font-bold text-rose-200 hover:bg-rose-500/30">Piętro</button>
+                    </div>
+                    <input type="text" id="duty-place-input" placeholder="Wpisz miejsce (np. Parter, Piętro, Stołówka)" class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none">
+                </div>
+            </div>
+
+            <div class="flex gap-2.5 pt-2">
+                <button id="delete-duty-btn" onclick="deleteCurrentDuty()" class="hidden px-4 py-3 rounded-2xl bg-rose-500/20 text-rose-200 border border-rose-500/40 text-xs font-bold hover:bg-rose-500/30 transition">
+                    Usuń
+                </button>
+                <button onclick="saveDuty()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 text-sm font-extrabold hover:brightness-110 transition shadow-lg">
+                    Zapisz dyżur
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: DODAJ ZASTĘPSTWO / ODDELEGOWANIE ==================== -->
+    <div id="sub-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="frost-card-gold w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-amber-400/20 pb-3">
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-300">Ewidencja i kalendarz</span>
+                    <h3 class="text-base font-extrabold text-white mt-0.5">Wpisz zastępstwo lub oddelegowanie</h3>
+                </div>
+                <button onclick="closeModal('sub-modal')" class="p-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-white">✕</button>
+            </div>
+
+            <div class="space-y-3">
+                <!-- Typ wpisu -->
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="setSubType('zastepstwo')" id="sub-type-zastepstwo" class="py-2.5 rounded-xl text-xs font-extrabold border transition bg-indigo-500/30 border-indigo-400 text-white">
+                        📋 Zastępstwo
+                    </button>
+                    <button type="button" onclick="setSubType('oddelegowanie')" id="sub-type-oddelegowanie" class="py-2.5 rounded-xl text-xs font-extrabold border transition bg-slate-900/80 border-white/15 text-slate-300">
+                        🚗 Oddelegowanie
+                    </button>
+                </div>
+
+                <!-- Data + szybki przycisk Jutro -->
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-xs font-semibold text-slate-200">Data</label>
+                        <div class="flex gap-1.5">
+                            <button type="button" onclick="setSubDateOffset(0)" class="px-2 py-0.5 rounded-md bg-slate-800 text-[11px] text-amber-200 border border-amber-400/30">Dziś</button>
+                            <button type="button" onclick="setSubDateOffset(1)" class="px-2 py-0.5 rounded-md bg-indigo-500/30 text-[11px] text-indigo-200 border border-indigo-400/40 font-bold">Jutro</button>
+                        </div>
+                    </div>
+                    <input type="date" id="sub-date-input" class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-indigo-400 focus:outline-none">
+                </div>
+
+                <!-- Godziny i liczba godzin rozliczeniowych -->
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-200 mb-1">Od</label>
+                        <input type="time" id="sub-start-input" value="08:55" class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs font-mono text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-200 mb-1">Do</label>
+                        <input type="time" id="sub-end-input" value="09:40" class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs font-mono text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-200 mb-1">Liczba godz.</label>
+                        <input type="number" step="0.5" min="0.5" max="10" id="sub-hours-input" value="1" class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs font-mono text-white">
+                    </div>
+                </div>
+
+                <div>
+                    <label id="sub-desc-label" class="block text-xs font-semibold text-slate-200 mb-1">Za kogo / Klasa / Przedmiot</label>
+                    <input type="text" id="sub-desc-input" placeholder="np. za p. Kowalską • kl. 7a (Matematyka)" class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-indigo-400 focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-200 mb-1">Sala / Miejsce (opcjonalnie)</label>
+                    <input type="text" id="sub-place-input" placeholder="np. s. 14 lub Wyjazd / Szkolenie" class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-indigo-400 focus:outline-none">
+                </div>
+            </div>
+
+            <button onclick="saveSubstitution()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-sm font-extrabold hover:brightness-110 transition shadow-lg">
+                Zapisz i dodaj do kalendarza
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: USTAWIENIA DZWONKÓW (DYŻUR I PRZERWA) ==================== -->
+    <div id="sound-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="frost-card-gold w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-amber-400/20 pb-3">
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">Powiadomienia dźwiękowe</span>
+                    <h3 class="text-base font-extrabold text-white mt-0.5">Dzwonek na dyżur i przerwę</h3>
+                </div>
+                <button onclick="closeModal('sound-modal')" class="p-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-white">✕</button>
+            </div>
+
+            <div class="space-y-3">
+                <!-- Przełącznik dla Dyżuru -->
+                <label class="flex items-center justify-between p-3 rounded-2xl bg-slate-900/80 border border-amber-400/25 cursor-pointer">
+                    <div>
+                        <div class="text-sm font-bold text-white">🔔 Dzwonek na start dyżuru</div>
+                        <div class="text-xs text-slate-400">Sygnał dokładnie o godzinie rozpoczęcia dyżuru</div>
+                    </div>
+                    <input type="checkbox" id="sound-duty-enabled" onchange="updateSoundSettings()" class="w-5 h-5 accent-amber-400 rounded">
+                </label>
+
+                <!-- Przełącznik dla Przerwy -->
+                <label class="flex items-center justify-between p-3 rounded-2xl bg-slate-900/80 border border-emerald-400/25 cursor-pointer">
+                    <div>
+                        <div class="text-sm font-bold text-white">☕ Dzwonek na przerwę</div>
+                        <div class="text-xs text-slate-400">Sygnał na koniec Twoich wpisanych zajęć</div>
+                    </div>
+                    <input type="checkbox" id="sound-break-enabled" onchange="updateSoundSettings()" class="w-5 h-5 accent-emerald-400 rounded">
+                </label>
+
+                <!-- Wybór melodii dzwonka -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-200 mb-1.5">Wybierz melodię dzwonka</label>
+                    <select id="sound-tone-select" onchange="updateSoundSettings()" class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none">
+                        <option value="jingle">🎄 Dzwoneczki świąteczne (Jingle)</option>
+                        <option value="school">🏫 Klasyczny gong szkolny</option>
+                        <option value="chime">✨ Delikatny akord (Chime)</option>
+                        <option value="double">📢 Krótki podwójny sygnał</option>
+                    </select>
+                </div>
+
+                <button type="button" onclick="playSelectedRingtone()" class="w-full py-2.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-bold hover:bg-amber-500/30 transition flex items-center justify-center gap-2">
+                    <span>▶️</span> Odsłuchaj wybrany dzwonek
+                </button>
+            </div>
+
+            <button onclick="closeModal('sound-modal')" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 text-sm font-extrabold">
+                Gotowe
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: SYMULACJA GODZINY ==================== -->
+    <div id="sim-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="frost-card-gold w-full max-w-sm rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-white">Symulacja czasu</h3>
+                <button onclick="closeModal('sim-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
+            </div>
+            <p class="text-xs text-slate-300">Sprawdź, jak aplikacja zachowuje się w trakcie Twoich zajęć, dyżurów lub przerw.</p>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Dzień tygodnia</label>
+                    <select id="sim-day" class="w-full bg-slate-950 border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
+                        <option value="1">Poniedziałek</option>
+                        <option value="2">Wtorek</option>
+                        <option value="3">Środa</option>
+                        <option value="4">Czwartek</option>
+                        <option value="5">Piątek</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Godzina</label>
+                    <input type="time" id="sim-time" value="08:48" class="w-full bg-slate-950 border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
+                </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button onclick="resetSimulation()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold hover:bg-slate-700">Czas realny</button>
+                <button onclick="applySimulation()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 text-xs font-extrabold">Uruchom test</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: DODAJ WYDARZENIE DO KALENDARZA ==================== -->
+    <div id="add-event-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="frost-card-gold w-full max-w-sm rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-white">Nowe wydarzenie w kalendarzu</h3>
+                <button onclick="closeModal('add-event-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nazwa wydarzenia</label>
+                    <input type="text" id="new-event-title" placeholder="np. Rada Pedagogiczna / Jasełka" class="w-full bg-slate-950 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Data</label>
+                    <input type="date" id="new-event-date" class="w-full bg-slate-950 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white">
+                </div>
+            </div>
+            <button onclick="addCustomEvent()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-400 text-slate-950 text-sm font-extrabold">Dodaj do odliczania</button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: CZYSZCZENIE / RESET ==================== -->
+    <div id="clear-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="frost-card w-full max-w-sm rounded-3xl p-5 space-y-4 border-rose-500/40">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-white">Zarządzanie danymi</h3>
+                <button onclick="closeModal('clear-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
+            </div>
+            <p class="text-xs text-slate-300">Możesz wyczyścić przykładowe wpisy, aby zacząć od zupełnie pustej karty.</p>
+            <div class="space-y-2">
+                <button onclick="clearAllLessonsAndDuties()" class="w-full py-2.5 rounded-xl bg-rose-500/25 border border-rose-500/40 text-rose-200 text-xs font-bold hover:bg-rose-500/35">
+                    🗑️ Wyczyść wszystkie zajęcia i dyżury
+                </button>
+                <button onclick="restoreDemoData()" class="w-full py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 text-xs font-bold hover:bg-emerald-500/30">
+                    ✨ Przywróć przykładowe dane startowe
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: INSTALACJA NA TELEFONIE ==================== -->
+    <div id="install-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="frost-card-gold w-full max-w-md rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-white flex items-center gap-2">🎄 Asystent na Twoim telefonie</h3>
+                <button onclick="closeModal('install-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
+            </div>
+            <div class="space-y-3 text-xs text-slate-200 leading-relaxed">
+                <div class="p-3 rounded-2xl bg-emerald-950/60 border border-emerald-400/30">
+                    <div class="font-bold text-emerald-300 mb-1">1. Wrzuć na GitHub Pages lub Netlify</div>
+                    <p>Pobierz plik przyciskiem poniżej i opublikuj go na GitHub Pages. Otwórz link w telefonie i wybierz <strong>„Dodaj do ekranu głównego”</strong> — zyskasz ikonę na pulpicie i pełny ekran.</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-amber-950/50 border border-amber-400/30">
+                    <div class="font-bold text-amber-300 mb-1">2. Kopia zapasowa Twoich wpisów</div>
+                    <p>Wszystkie zajęcia, dyżury i zastępstwa zapisują się w pamięci telefonu.</p>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="downloadStandaloneHTML()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 text-xs font-extrabold hover:brightness-110">
+                    Pobierz plik .HTML
+                </button>
+                <button onclick="exportBackupJSON()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-amber-200 text-xs font-bold hover:bg-slate-700 border border-amber-400/30">
+                    Kopia danych (.JSON)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Komunikat Toast -->
+    <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-amber-400 text-slate-950 text-xs font-extrabold shadow-xl transition-all">
+        Zapisano!
+    </div>
+
+    <script>
+        // ==================== DANE STARTOWE I KONFIGURACJA ====================
+        const DAY_NAMES = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
+        const DAY_SHORT = ['Nd', 'Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sb'];
+
+        const LESSON_PRESETS = {
+            lesson: [
+                { label: '1. 08:00-08:45', start: '08:00', end: '08:45' },
+                { label: '2. 08:55-09:40', start: '08:55', end: '09:40' },
+                { label: '3. 09:50-10:35', start: '09:50', end: '10:35' },
+                { label: '4. 10:45-11:30', start: '10:45', end: '11:30' },
+                { label: '5. 11:40-12:25', start: '11:40', end: '12:25' },
+                { label: '6. 12:35-13:20', start: '12:35', end: '13:20' },
+                { label: '7. 13:25-14:10', start: '13:25', end: '14:10' },
+                { label: '8. 14:15-15:00', start: '14:15', end: '15:00' }
+            ],
+            rewalidacja: [
+                { label: 'R1. 07:45-08:45', start: '07:45', end: '08:45' },
+                { label: 'R2. 08:45-09:45', start: '08:45', end: '09:45' },
+                { label: 'R3. 09:45-10:45', start: '09:45', end: '10:45' },
+                { label: 'R4. 10:45-11:30', start: '10:45', end: '11:30' },
+                { label: 'R5. 11:35-12:35', start: '11:35', end: '12:35' }
+            ],
+            swietlica: [
+                { label: 'Św1. 06:45-07:45', start: '06:45', end: '07:45' },
+                { label: 'Św2. 07:30-08:00', start: '07:30', end: '08:00' },
+                { label: 'Św3. 12:25-15:25', start: '12:25', end: '15:25' }
+            ]
+        };
+
+        const DEFAULT_EVENTS = [
+            { id: 'ev-christmas', title: '🎄 Zimowa przerwa świąteczna', date: '2026-12-23', type: 'holiday' },
+            { id: 'ev-newyear', title: '✨ Nowy Rok', date: '2027-01-01', type: 'holiday' },
+            { id: 'ev-kings', title: '👑 Święto Trzech Króli', date: '2027-01-06', type: 'holiday' },
+            { id: 'ev-easter', title: '🐣 Wiosenna przerwa świąteczna', date: '2027-03-25', type: 'holiday' },
+            { id: 'ev-may', title: '🇵🇱 Majówka', date: '2027-05-01', type: 'holiday' },
+            { id: 'ev-e8', title: '📐 Egzamin Ósmoklasisty', date: '2027-05-11', type: 'exam' },
+            { id: 'ev-corpus', title: '🌿 Boże Ciało', date: '2027-05-27', type: 'holiday' },
+            { id: 'ev-summer', title: '☀️ Zakończenie roku szkolnego', date: '2027-06-25', type: 'vacation' }
+        ];
+
+        const VOIVODESHIP_FERIE = {
+            lodzkie: { title: '⛷️ Ferie zimowe (Łódzkie / Lubelskie)', date: '2027-02-15' },
+            mazowieckie: { title: '⛷️ Ferie zimowe (Mazowieckie / Pomorskie)', date: '2027-01-18' },
+            malopolskie: { title: '⛷️ Ferie zimowe (Małopolskie / Wielkopolskie)', date: '2027-02-01' },
+            dolnoslaskie: { title: '⛷️ Ferie zimowe (Dolnośląskie / Opolskie)', date: '2027-02-01' }
+        };
+
+        const DEFAULT_DEMO_LESSONS = [
+            { id: 'demo-1', day: 5, category: 'lesson', start: '08:00', end: '08:45', subject: 'Matematyka', className: 'kl. 7a', room: 's. 14', note: 'Ułamki zwykłe i dziesiętne' },
+            { id: 'demo-2', day: 5, category: 'rewalidacja', start: '09:45', end: '10:45', subject: 'Zajęcia rewalidacyjne', className: 'Kacper M.', room: 'gab. 4', note: 'Koncentracja i logika' },
+            { id: 'demo-3', day: 5, category: 'lesson', start: '10:45', end: '11:30', subject: 'Matematyka', className: 'kl. 8b', room: 's. 14', note: 'Powtórka przed egzaminem' },
+            { id: 'demo-4', day: 1, category: 'lesson', start: '08:55', end: '09:40', subject: 'Matematyka', className: 'kl. 6a', room: 's. 12', note: '' }
+        ];
+
+        const DEFAULT_DEMO_DUTIES = [
+            { id: 'duty-1', day: 5, start: '08:45', end: '08:55', place: 'Parter' },
+            { id: 'duty-2', day: 5, start: '11:30', end: '11:40', place: 'Piętro' },
+            { id: 'duty-3', day: 1, start: '07:45', end: '08:00', place: 'Parter' }
+        ];
+
+        // Stan aplikacji
+        let appState = {
+            lessons: [],
+            duties: [],
+            substitutions: [], // { id, type: 'zastepstwo'|'oddelegowanie', date: 'YYYY-MM-DD', start, end, hours, desc, place }
+            customEvents: [],
+            voivodeship: 'lodzkie',
+            selectedPlanDay: 5,
+            selectedDutyFilter: 'all',
+            snowEnabled: true,
+            soundSettings: {
+                dutyEnabled: true,
+                breakEnabled: true,
+                tone: 'jingle'
+            },
+            workCard: {
+                year: new Date().getFullYear(),
+                month: new Date().getMonth() + 1,
+                etat: 18,
+                overtimeCap: 5,
+                priority: 'u',
+                months: {}
+            }
+        };
+
+        let simulation = { active: false, day: 5, timeStr: '08:48' };
+        let editingLessonId = null;
+        let currentModalCategory = 'lesson';
+        let editingDutyId = null;
+        let dutyModalSelectedDays = [5];
+        let currentSubModalType = 'zastepstwo';
+        let lastTriggeredAlertKey = '';
+
+        // ==================== PAMIĘĆ LOKALNA ====================
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('sosw_teacher_festive_clean_v1');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState = {
+                        ...appState,
+                        ...parsed,
+                        soundSettings: { ...appState.soundSettings, ...(parsed.soundSettings || {}) },
+                        workCard: { ...appState.workCard, ...(parsed.workCard || {}), months: (parsed.workCard && parsed.workCard.months) ? parsed.workCard.months : {} }
+                    };
+                } else {
+                    // Czysta wersja startowa dla nowych użytkowników (wszystkie okienka wyzerowane)
+                    appState.lessons = [];
+                    appState.duties = [];
+                    appState.substitutions = [];
+                    appState.customEvents = [];
+                    saveState();
+                }
+            } catch (e) {
+                console.error('Błąd odczytu pamięci:', e);
+            }
+
+            const nowDay = new Date().getDay();
+            if (nowDay >= 1 && nowDay <= 5 && !localStorage.getItem('sosw_teacher_festive_clean_v1')) {
+                appState.selectedPlanDay = nowDay;
+            }
+            document.getElementById('voivodeship-select').value = appState.voivodeship || 'lodzkie';
+            syncSoundUI();
+            if (!appState.snowEnabled) {
+                document.getElementById('snow-canvas').style.display = 'none';
+                document.getElementById('snow-toggle-btn').classList.add('opacity-40');
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('sosw_teacher_festive_clean_v1', JSON.stringify(appState));
+            } catch (e) {
+                console.error('Błąd zapisu pamięci:', e);
+            }
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            box.textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2400);
+        }
+
+        // ==================== DŹWIĘK I DZWONKI (TONE.JS) ====================
+        function syncSoundUI() {
+            const s = appState.soundSettings;
+            const dutyCb = document.getElementById('sound-duty-enabled');
+            const breakCb = document.getElementById('sound-break-enabled');
+            const toneSel = document.getElementById('sound-tone-select');
+            const statusIcon = document.getElementById('sound-status-icon');
+
+            if (dutyCb) dutyCb.checked = s.dutyEnabled;
+            if (breakCb) breakCb.checked = s.breakEnabled;
+            if (toneSel) toneSel.value = s.tone;
+            if (statusIcon) statusIcon.textContent = (s.dutyEnabled || s.breakEnabled) ? '🔔' : '🔕';
+        }
+
+        function updateSoundSettings() {
+            appState.soundSettings.dutyEnabled = document.getElementById('sound-duty-enabled').checked;
+            appState.soundSettings.breakEnabled = document.getElementById('sound-break-enabled').checked;
+            appState.soundSettings.tone = document.getElementById('sound-tone-select').value;
+            saveState();
+            syncSoundUI();
+        }
+
+        async function playSelectedRingtone() {
+            try {
+                if (typeof Tone !== 'undefined') {
+                    await Tone.start();
+                    const toneType = appState.soundSettings.tone || 'jingle';
+                    const synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.02, decay: 0.3, sustain: 0.2, release: 0.8 }
+                    }).toDestination();
+
+                    const now = Tone.now();
+                    if (toneType === 'jingle') {
+                        // Świąteczny motyw Jingle Bells
+                        synth.triggerAttackRelease('E5', '8n', now);
+                        synth.triggerAttackRelease('E5', '8n', now + 0.22);
+                        synth.triggerAttackRelease('E5', '4n', now + 0.44);
+                        synth.triggerAttackRelease('E5', '8n', now + 0.85);
+                        synth.triggerAttackRelease('E5', '8n', now + 1.07);
+                        synth.triggerAttackRelease('E5', '4n', now + 1.29);
+                        synth.triggerAttackRelease(['E5', 'G5', 'C5'], '2n', now + 1.7);
+                    } else if (toneType === 'school') {
+                        // Szkolny gong
+                        synth.triggerAttackRelease(['C4', 'E4', 'G4'], '4n', now);
+                        synth.triggerAttackRelease(['G3', 'B3', 'D4'], '2n', now + 0.45);
+                    } else if (toneType === 'chime') {
+                        // Delikatny akord
+                        synth.triggerAttackRelease('C5', '8n', now);
+                        synth.triggerAttackRelease('E5', '8n', now + 0.18);
+                        synth.triggerAttackRelease('G5', '8n', now + 0.36);
+                        synth.triggerAttackRelease('C6', '4n', now + 0.54);
+                    } else {
+                        // Podwójny sygnał
+                        synth.triggerAttackRelease('A5', '16n', now);
+                        synth.triggerAttackRelease('A5', '16n', now + 0.25);
+                    }
+                }
+            } catch (e) {
+                console.warn('Audio wymaga wcześniejszej interakcji z ekranem:', e);
+            }
+        }
+
+        // ==================== POMOCNICY CZASU ====================
+        function timeToMinutes(t) {
+            if (!t) return 0;
+            const [h, m] = t.split(':').map(Number);
+            return h * 60 + m;
+        }
+
+        function getCurrentTimeContext() {
+            const now = new Date();
+            if (simulation.active) {
+                const [h, m] = simulation.timeStr.split(':').map(Number);
+                return {
+                    day: Number(simulation.day),
+                    hours: h,
+                    minutes: m,
+                    seconds: now.getSeconds(),
+                    totalMinutes: h * 60 + m,
+                    dateObj: now
+                };
+            }
+            return {
+                day: now.getDay(),
+                hours: now.getHours(),
+                minutes: now.getMinutes(),
+                seconds: now.getSeconds(),
+                totalMinutes: now.getHours() * 60 + now.getMinutes(),
+                dateObj: now
+            };
+        }
+
+        function formatDateISO(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function getCategoryBadge(cat) {
+            if (cat === 'rewalidacja') {
+                return { icon: '🎁', label: 'Rewalidacja', border: 'border-rose-400/40', bg: 'bg-rose-950/55', badge: 'bg-rose-500/25 text-rose-200 border-rose-400/40' };
+            }
+            if (cat === 'swietlica') {
+                return { icon: '❄️', label: 'Świetlica', border: 'border-sky-400/40', bg: 'bg-sky-950/55', badge: 'bg-sky-500/25 text-sky-200 border-sky-400/40' };
+            }
+            return { icon: '🎄', label: 'Lekcja', border: 'border-emerald-400/40', bg: 'bg-emerald-950/55', badge: 'bg-emerald-500/25 text-emerald-200 border-emerald-400/40' };
+        }
+
+        // ==================== AKTUALIZACJA EKRANU "TERAZ" ====================
+        function updateLiveDashboard() {
+            const ctx = getCurrentTimeContext();
+            const pad = n => String(n).padStart(2, '0');
+
+            document.getElementById('live-clock').textContent = `${pad(ctx.hours)}:${pad(ctx.minutes)}:${pad(ctx.seconds)}`;
+            document.getElementById('now-day-name').textContent = DAY_NAMES[ctx.day];
+
+            const dateOptions = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+            document.getElementById('header-date').textContent = ctx.dateObj.toLocaleDateString('pl-PL', dateOptions);
+
+            const pill = document.getElementById('now-status-pill');
+            const titleEl = document.getElementById('now-main-title');
+            const subEl = document.getElementById('now-subtitle');
+            const countLabel = document.getElementById('countdown-label');
+            const countTimer = document.getElementById('countdown-timer');
+            const progressBar = document.getElementById('now-progress-bar');
+            const startEl = document.getElementById('now-start-time');
+            const endEl = document.getElementById('now-end-time');
+
+            const dayLessons = appState.lessons
+                .filter(l => l.day === ctx.day)
+                .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+
+            const dayDuties = appState.duties
+                .filter(d => d.day === ctx.day)
+                .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+
+            // Sprawdzenie alertu dyżuru
+            const dutyAlertCard = document.getElementById('duty-alert-card');
+            const activeDuty = dayDuties.find(d => ctx.totalMinutes >= timeToMinutes(d.start) && ctx.totalMinutes < timeToMinutes(d.end));
+            const upcomingDuty = dayDuties.find(d => timeToMinutes(d.start) > ctx.totalMinutes && (timeToMinutes(d.start) - ctx.totalMinutes) <= 10);
+
+            // Wyzwalanie dzwonka na start dyżuru
+            if (activeDuty && ctx.seconds === 0 && ctx.totalMinutes === timeToMinutes(activeDuty.start)) {
+                const triggerKey = `duty-${ctx.day}-${activeDuty.start}`;
+                if (appState.soundSettings.dutyEnabled && lastTriggeredAlertKey !== triggerKey) {
+                    lastTriggeredAlertKey = triggerKey;
+                    playSelectedRingtone();
+                }
+            }
+
+            // Wyzwalanie dzwonka na początek przerwy po lekcji
+            const justEndedLesson = dayLessons.find(l => ctx.seconds === 0 && ctx.totalMinutes === timeToMinutes(l.end));
+            if (justEndedLesson) {
+                const breakKey = `break-${ctx.day}-${justEndedLesson.end}`;
+                if (appState.soundSettings.breakEnabled && lastTriggeredAlertKey !== breakKey) {
+                    lastTriggeredAlertKey = breakKey;
+                    playSelectedRingtone();
+                }
+            }
+
+            if (activeDuty) {
+                dutyAlertCard.classList.remove('hidden');
+                document.getElementById('duty-alert-text').textContent = `${activeDuty.place} (${activeDuty.start} – ${activeDuty.end})`;
+                const minsLeft = timeToMinutes(activeDuty.end) - ctx.totalMinutes - 1;
+                const secsLeft = 60 - ctx.seconds;
+                document.getElementById('duty-alert-sub').textContent = `Trwa dyżur! Pozostało: ${minsLeft} min ${pad(secsLeft === 60 ? 0 : secsLeft)} s`;
+            } else if (upcomingDuty) {
+                dutyAlertCard.classList.remove('hidden');
+                const inMins = timeToMinutes(upcomingDuty.start) - ctx.totalMinutes;
+                document.getElementById('duty-alert-text').textContent = `Za ${inMins} min dyżur: ${upcomingDuty.place}`;
+                document.getElementById('duty-alert-sub').textContent = `Godziny dyżuru: ${upcomingDuty.start} – ${upcomingDuty.end}`;
+            } else {
+                dutyAlertCard.classList.add('hidden');
+            }
+
+            // Przypomnienie o zastępstwach / oddelegowaniach na dziś lub jutro
+            renderTodayTomorrowSubstitutions(ctx.dateObj);
+
+            // Weekend
+            if (ctx.day === 0 || ctx.day === 6) {
+                pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-500/25 text-sky-200 border border-sky-400/40';
+                pill.innerHTML = '❄️ Weekend';
+                titleEl.textContent = 'Odpoczynek weekendowy';
+                subEl.textContent = 'Brak zaplanowanych zajęć na dziś.';
+                countLabel.textContent = 'Status:';
+                countTimer.textContent = 'Wolne ✨';
+                progressBar.style.width = '100%';
+                startEl.textContent = '--:--';
+                endEl.textContent = '--:--';
+                renderTodayEnteredList(dayLessons, dayDuties, ctx.totalMinutes);
+                return;
+            }
+
+            // Szukamy trwających zajęć
+            const activeLesson = dayLessons.find(l => ctx.totalMinutes >= timeToMinutes(l.start) && ctx.totalMinutes < timeToMinutes(l.end));
+
+            if (activeLesson) {
+                const startM = timeToMinutes(activeLesson.start);
+                const endM = timeToMinutes(activeLesson.end);
+                const totalSec = (endM - startM) * 60;
+                const elapsedSec = (ctx.totalMinutes - startM) * 60 + ctx.seconds;
+                const remSec = Math.max(0, totalSec - elapsedSec);
+                const pct = Math.min(100, Math.max(0, (elapsedSec / totalSec) * 100));
+                const style = getCategoryBadge(activeLesson.category);
+
+                pill.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${style.badge}`;
+                pill.innerHTML = `${style.icon} Trwa: ${style.label}`;
+                titleEl.textContent = activeLesson.subject || style.label;
+                subEl.textContent = [activeLesson.className, activeLesson.room, activeLesson.note].filter(Boolean).join(' • ') || 'Zajęcia w toku';
+                countLabel.textContent = 'Do końca zajęć:';
+                countTimer.textContent = `${Math.floor(remSec / 60)} min ${pad(remSec % 60)} s`;
+                progressBar.style.width = `${pct.toFixed(1)}%`;
+                startEl.textContent = activeLesson.start;
+                endEl.textContent = activeLesson.end;
+            } else {
+                const nextLesson = dayLessons.find(l => timeToMinutes(l.start) > ctx.totalMinutes);
+                const prevLesson = [...dayLessons].reverse().find(l => timeToMinutes(l.end) <= ctx.totalMinutes);
+
+                if (nextLesson) {
+                    const nextStartM = timeToMinutes(nextLesson.start);
+                    const prevEndM = prevLesson ? timeToMinutes(prevLesson.end) : Math.max(0, nextStartM - 15);
+                    const totalSec = Math.max(60, (nextStartM - prevEndM) * 60);
+                    const remSec = Math.max(0, (nextStartM - ctx.totalMinutes) * 60 - ctx.seconds);
+                    const pct = Math.min(100, Math.max(0, ((totalSec - remSec) / totalSec) * 100));
+
+                    pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/25 text-amber-200 border border-amber-400/40';
+                    pill.innerHTML = prevLesson ? '☕ Przerwa / Okienko' : '🌅 Przed zajęciami';
+                    titleEl.textContent = `Następne: ${nextLesson.subject}`;
+                    subEl.textContent = `${nextLesson.start} – ${nextLesson.end}` + (nextLesson.className ? ` • ${nextLesson.className}` : '') + (nextLesson.room ? ` (${nextLesson.room})` : '');
+                    countLabel.textContent = 'Do rozpoczęcia:';
+                    countTimer.textContent = `${Math.floor(remSec / 60)} min ${pad(remSec % 60)} s`;
+                    progressBar.style.width = `${pct.toFixed(1)}%`;
+                    startEl.textContent = prevLesson ? prevLesson.end : 'Teraz';
+                    endEl.textContent = nextLesson.start;
+                } else {
+                    pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35';
+                    pill.innerHTML = '🌟 Po zajęciach';
+                    titleEl.textContent = dayLessons.length > 0 ? 'Zakończyłeś dzisiejsze zajęcia!' : 'Brak wpisanych zajęć na dziś';
+                    subEl.textContent = dayLessons.length > 0 ? 'Czas na świąteczną herbatę ☕🎄' : 'Kliknij „+ Dodaj wpis”, aby uzupełnić swój plan.';
+                    countLabel.textContent = 'Status:';
+                    countTimer.textContent = 'Wolne';
+                    progressBar.style.width = '100%';
+                    startEl.textContent = '--:--';
+                    endEl.textContent = '--:--';
+                }
+            }
+
+            renderTodayEnteredList(dayLessons, dayDuties, ctx.totalMinutes);
+        }
+
+        function renderTodayEnteredList(dayLessons, dayDuties, nowMin) {
+            const container = document.getElementById('today-entered-list');
+            const combined = [
+                ...dayLessons.map(l => ({ ...l, itemType: 'lesson' })),
+                ...dayDuties.map(d => ({ ...d, itemType: 'duty' }))
+            ].sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+
+            if (combined.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-5 px-3 rounded-2xl bg-slate-950/50 border border-dashed border-amber-400/25">
+                        <p class="text-xs text-slate-300">Nie masz jeszcze wpisanych zajęć ani dyżurów na ten dzień.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = combined.map(item => {
+                const isNow = nowMin >= timeToMinutes(item.start) && nowMin < timeToMinutes(item.end);
+                const isDone = nowMin >= timeToMinutes(item.end);
+
+                if (item.itemType === 'duty') {
+                    return `
+                        <div class="flex items-center justify-between p-3 rounded-2xl border ${isNow ? 'bg-amber-500/25 border-amber-400' : 'bg-amber-950/40 border-amber-400/25'} ${isDone ? 'opacity-50' : ''}">
+                            <div class="flex items-center gap-3">
+                                <span class="text-base">🔔</span>
+                                <div>
+                                    <div class="text-xs font-extrabold text-amber-200">Dyżur: ${item.place}</div>
+                                    <div class="text-[11px] font-mono text-amber-100/80">${item.start} – ${item.end}</div>
+                                </div>
+                            </div>
+                            ${isNow ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">TERAZ</span>' : ''}
+                        </div>
+                    `;
+                }
+
+                const style = getCategoryBadge(item.category);
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-2xl border ${isNow ? 'border-amber-300 bg-emerald-900/50' : `${style.border} ${style.bg}`} ${isDone ? 'opacity-50' : ''}">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="text-base shrink-0">${style.icon}</span>
+                            <div class="min-w-0">
+                                <div class="text-xs font-extrabold text-white truncate">${item.subject}</div>
+                                <div class="text-[11px] text-slate-200/85 truncate">
+                                    <span class="font-mono text-amber-200">${item.start}–${item.end}</span>
+                                    ${item.className ? ` • ${item.className}` : ''}
+                                    ${item.room ? ` (${item.room})` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        ${isNow ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 shrink-0">TERAZ</span>' : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== MÓJ PLAN (WYŁĄCZNIE WPISANE ZAJĘCIA) ====================
+        function selectPlanDay(day) {
+            appState.selectedPlanDay = day;
+            for (let d = 1; d <= 5; d++) {
+                const btn = document.getElementById(`day-tab-${d}`);
+                if (d === day) {
+                    btn.className = 'day-tab py-2.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-md transition';
+                } else {
+                    btn.className = 'day-tab py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition';
+                }
+            }
+            renderPlanItems();
+        }
+
+        function renderPlanItems() {
+            const container = document.getElementById('plan-items-container');
+            const items = appState.lessons
+                .filter(l => l.day === appState.selectedPlanDay)
+                .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="frost-card rounded-3xl p-8 text-center space-y-3 border-dashed border-amber-400/30">
+                        <div class="text-4xl">🎄</div>
+                        <div class="text-sm font-bold text-white">Brak wpisanych zajęć w ${DAY_NAMES[appState.selectedPlanDay].toLowerCase()}</div>
+                        <p class="text-xs text-slate-300 max-w-xs mx-auto">Wyświetlane są wyłącznie Twoje zajęcia. Kliknij poniżej, aby dodać lekcję, rewalidację lub świetlicę z własnymi godzinami.</p>
+                        <button onclick="openAddLessonModal()" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 text-xs font-extrabold">
+                            + Dodaj zajęcia na ${DAY_NAMES[appState.selectedPlanDay]}
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = items.map(item => {
+                const style = getCategoryBadge(item.category);
+                return `
+                    <div onclick="openEditLessonModal('${item.id}')" class="frost-card rounded-2xl p-4 border ${style.border} hover:border-amber-300/70 transition cursor-pointer">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-start gap-3 min-w-0">
+                                <div class="w-10 h-10 rounded-2xl ${style.bg} border ${style.border} flex items-center justify-center text-lg shrink-0">
+                                    ${style.icon}
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-lg bg-slate-950/80 text-amber-300 border border-amber-400/25">
+                                            ${item.start} – ${item.end}
+                                        </span>
+                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${style.badge}">
+                                            ${style.label}
+                                        </span>
+                                    </div>
+                                    <div class="text-sm font-extrabold text-white mt-1.5">${item.subject}</div>
+                                    <div class="text-xs text-slate-300 mt-0.5">
+                                        ${[item.className, item.room].filter(Boolean).join(' • ') || 'Kliknij, aby uzupełnić szczegóły'}
+                                    </div>
+                                    ${item.note ? `<div class="text-[11px] text-amber-200/85 mt-1">📝 ${item.note}</div>` : ''}
+                                </div>
+                            </div>
+                            <span class="text-xs text-slate-400 hover:text-amber-300 shrink-0">Edytuj ✎</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Modal dodawania/edycji zajęć (puste pole przedmiotu na start)
+        function setLessonCategory(cat) {
+            currentModalCategory = cat;
+            ['lesson', 'rewalidacja', 'swietlica'].forEach(c => {
+                const btn = document.getElementById(`cat-btn-${c}`);
+                if (c === cat) {
+                    btn.className = 'cat-btn py-2 rounded-xl text-xs font-extrabold border border-amber-300 bg-amber-400/25 text-amber-200 transition';
+                } else {
+                    btn.className = 'cat-btn py-2 rounded-xl text-xs font-bold border border-white/10 bg-slate-900/70 text-slate-400 transition';
+                }
+            });
+
+            const presetsBox = document.getElementById('lesson-quick-presets');
+            const list = LESSON_PRESETS[cat] || [];
+            presetsBox.innerHTML = list.map(p => `
+                <button type="button" onclick="applyLessonPreset('${p.start}', '${p.end}')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-emerald-400/30 text-[11px] font-mono text-emerald-200 hover:border-amber-400 shrink-0">
+                    ${p.label}
+                </button>
+            `).join('');
+        }
+
+        function applyLessonPreset(start, end) {
+            document.getElementById('lesson-start-input').value = start;
+            document.getElementById('lesson-end-input').value = end;
+        }
+
+        function openAddLessonModal() {
+            editingLessonId = null;
+            document.getElementById('lesson-modal-title').textContent = 'Dodaj nowe zajęcia';
+            document.getElementById('lesson-day-select').value = appState.selectedPlanDay;
+            setLessonCategory('lesson');
+            document.getElementById('lesson-start-input').value = '08:00';
+            document.getElementById('lesson-end-input').value = '08:45';
+            document.getElementById('lesson-subject-input').value = '';
+            document.getElementById('lesson-class-input').value = '';
+            document.getElementById('lesson-room-input').value = '';
+            document.getElementById('lesson-note-input').value = '';
+            document.getElementById('delete-lesson-btn').classList.add('hidden');
+            openModal('lesson-modal');
+        }
+
+        function openEditLessonModal(id) {
+            const item = appState.lessons.find(l => l.id === id);
+            if (!item) return;
+            editingLessonId = id;
+            document.getElementById('lesson-modal-title').textContent = 'Edytuj zajęcia';
+            document.getElementById('lesson-day-select').value = item.day;
+            setLessonCategory(item.category || 'lesson');
+            document.getElementById('lesson-start-input').value = item.start;
+            document.getElementById('lesson-end-input').value = item.end;
+            document.getElementById('lesson-subject-input').value = item.subject;
+            document.getElementById('lesson-class-input').value = item.className || '';
+            document.getElementById('lesson-room-input').value = item.room || '';
+            document.getElementById('lesson-note-input').value = item.note || '';
+            document.getElementById('delete-lesson-btn').classList.remove('hidden');
+            openModal('lesson-modal');
+        }
+
+        function saveLesson() {
+            const day = Number(document.getElementById('lesson-day-select').value);
+            const start = document.getElementById('lesson-start-input').value;
+            const end = document.getElementById('lesson-end-input').value;
+            const subject = document.getElementById('lesson-subject-input').value.trim();
+            const className = document.getElementById('lesson-class-input').value.trim();
+            const room = document.getElementById('lesson-room-input').value.trim();
+            const note = document.getElementById('lesson-note-input').value.trim();
+
+            if (!start || !end) {
+                showToast('Podaj godziny rozpoczęcia i zakończenia!');
+                return;
+            }
+            if (!subject) {
+                showToast('Wpisz nazwę przedmiotu lub zajęć!');
+                return;
+            }
+
+            if (editingLessonId) {
+                const idx = appState.lessons.findIndex(l => l.id === editingLessonId);
+                if (idx !== -1) {
+                    appState.lessons[idx] = { id: editingLessonId, day, category: currentModalCategory, start, end, subject, className, room, note };
+                }
+            } else {
+                appState.lessons.push({
+                    id: 'les-' + Date.now(),
+                    day,
+                    category: currentModalCategory,
+                    start,
+                    end,
+                    subject,
+                    className,
+                    room,
+                    note
+                });
+            }
+
+            appState.selectedPlanDay = day;
+            saveState();
+            closeModal('lesson-modal');
+            selectPlanDay(day);
+            updateLiveDashboard();
+            showToast('Zajęcia zapisane 🎄');
+        }
+
+        function deleteCurrentLesson() {
+            if (!editingLessonId) return;
+            appState.lessons = appState.lessons.filter(l => l.id !== editingLessonId);
+            saveState();
+            closeModal('lesson-modal');
+            renderPlanItems();
+            updateLiveDashboard();
+            showToast('Usunięto zajęcia');
+        }
+
+        // ==================== MOJE DYŻURY (WYŁĄCZNIE WPISANE) ====================
+        function selectDutyFilter(filter) {
+            appState.selectedDutyFilter = filter;
+            ['all', 1, 2, 3, 4, 5].forEach(f => {
+                const btn = document.getElementById(`duty-filter-${f}`);
+                if (String(f) === String(filter)) {
+                    btn.className = 'duty-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 shadow-md transition';
+                } else {
+                    btn.className = 'duty-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap frost-card text-slate-300 hover:text-white transition';
+                }
+            });
+            renderDutiesList();
+        }
+
+        function renderDutiesList() {
+            const container = document.getElementById('duties-list-container');
+            let list = [...appState.duties];
+            if (appState.selectedDutyFilter !== 'all') {
+                list = list.filter(d => d.day === Number(appState.selectedDutyFilter));
+            }
+            list.sort((a, b) => (a.day - b.day) || (timeToMinutes(a.start) - timeToMinutes(b.start)));
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="frost-card rounded-3xl p-8 text-center space-y-3 border-dashed border-amber-400/35">
+                        <div class="text-4xl">🔔</div>
+                        <div class="text-sm font-bold text-white">Brak wpisanych dyżurów</div>
+                        <p class="text-xs text-slate-300 max-w-xs mx-auto">Dodaj tylko te dyżury, które pełnisz — aplikacja przypomni Ci o nich automatycznie podczas przerwy.</p>
+                        <button onclick="openAddDutyModal()" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 text-xs font-extrabold">
+                            + Dodaj mój dyżur
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = list.map(d => `
+                <div onclick="openEditDutyModal('${d.id}')" class="frost-card rounded-2xl p-4 border-amber-400/35 hover:border-amber-300 transition cursor-pointer flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex flex-col items-center justify-center shrink-0">
+                            <span class="text-[10px] font-extrabold uppercase text-amber-300">${DAY_SHORT[d.day]}</span>
+                            <span class="text-sm">🔔</span>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm font-extrabold text-white">${d.place}</span>
+                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/30">${DAY_NAMES[d.day]}</span>
+                            </div>
+                            <div class="font-mono text-xs text-amber-200 mt-1">${d.start} – ${d.end}</div>
+                        </div>
+                    </div>
+                    <span class="text-xs text-slate-400">Edytuj ✎</span>
+                </div>
+            `).join('');
+        }
+
+        function syncDutyModalDaysUI() {
+            for (let d = 1; d <= 5; d++) {
+                const btn = document.getElementById(`duty-mday-${d}`);
+                if (dutyModalSelectedDays.includes(d)) {
+                    btn.className = 'duty-mday-btn py-2 rounded-xl text-xs font-extrabold border border-amber-300 bg-amber-400/30 text-amber-100 transition';
+                } else {
+                    btn.className = 'duty-mday-btn py-2 rounded-xl text-xs font-bold border border-white/10 bg-slate-900/70 text-slate-400 transition';
+                }
+            }
+        }
+
+        function toggleDutyModalDay(day) {
+            if (editingDutyId) {
+                dutyModalSelectedDays = [day];
+            } else {
+                if (dutyModalSelectedDays.includes(day)) {
+                    if (dutyModalSelectedDays.length > 1) {
+                        dutyModalSelectedDays = dutyModalSelectedDays.filter(d => d !== day);
+                    }
+                } else {
+                    dutyModalSelectedDays.push(day);
+                }
+            }
+            syncDutyModalDaysUI();
+        }
+
+        function setDutyTime(start, end) {
+            document.getElementById('duty-start-input').value = start;
+            document.getElementById('duty-end-input').value = end;
+        }
+
+        function openAddDutyModal() {
+            editingDutyId = null;
+            document.getElementById('duty-modal-title').textContent = 'Dodaj własny dyżur';
+            const defaultDay = appState.selectedDutyFilter !== 'all' ? Number(appState.selectedDutyFilter) : appState.selectedPlanDay;
+            dutyModalSelectedDays = [defaultDay];
+            syncDutyModalDaysUI();
+            document.getElementById('duty-start-input').value = '08:45';
+            document.getElementById('duty-end-input').value = '08:55';
+            document.getElementById('duty-place-input').value = 'Parter';
+            document.getElementById('delete-duty-btn').classList.add('hidden');
+            openModal('duty-modal');
+        }
+
+        function openEditDutyModal(id) {
+            const duty = appState.duties.find(d => d.id === id);
+            if (!duty) return;
+            editingDutyId = id;
+            document.getElementById('duty-modal-title').textContent = 'Edytuj dyżur';
+            dutyModalSelectedDays = [duty.day];
+            syncDutyModalDaysUI();
+            document.getElementById('duty-start-input').value = duty.start;
+            document.getElementById('duty-end-input').value = duty.end;
+            document.getElementById('duty-place-input').value = duty.place;
+            document.getElementById('delete-duty-btn').classList.remove('hidden');
+            openModal('duty-modal');
+        }
+
+        function saveDuty() {
+            const start = document.getElementById('duty-start-input').value;
+            const end = document.getElementById('duty-end-input').value;
+            const place = document.getElementById('duty-place-input').value.trim() || 'Parter';
+
+            if (!start || !end) {
+                showToast('Podaj godziny dyżuru!');
+                return;
+            }
+
+            if (editingDutyId) {
+                const idx = appState.duties.findIndex(d => d.id === editingDutyId);
+                if (idx !== -1) {
+                    appState.duties[idx] = { id: editingDutyId, day: dutyModalSelectedDays[0], start, end, place };
+                }
+            } else {
+                dutyModalSelectedDays.forEach((d, i) => {
+                    appState.duties.push({
+                        id: 'duty-' + Date.now() + '-' + i,
+                        day: d,
+                        start,
+                        end,
+                        place
+                    });
+                });
+            }
+
+            saveState();
+            closeModal('duty-modal');
+            renderDutiesList();
+            updateLiveDashboard();
+            showToast('Dyżur zapisany 🔔');
+        }
+
+        function deleteCurrentDuty() {
+            if (!editingDutyId) return;
+            appState.duties = appState.duties.filter(d => d.id !== editingDutyId);
+            saveState();
+            closeModal('duty-modal');
+            renderDutiesList();
+            updateLiveDashboard();
+            showToast('Usunięto dyżur');
+        }
+
+        // ==================== ZASTĘPSTWA I ODDELEGOWANIA ====================
+        function setSubType(type) {
+            currentSubModalType = type;
+            const btnZ = document.getElementById('sub-type-zastepstwo');
+            const btnO = document.getElementById('sub-type-oddelegowanie');
+            const label = document.getElementById('sub-desc-label');
+            const input = document.getElementById('sub-desc-input');
+
+            if (type === 'zastepstwo') {
+                btnZ.className = 'py-2.5 rounded-xl text-xs font-extrabold border transition bg-indigo-500/35 border-indigo-400 text-white';
+                btnO.className = 'py-2.5 rounded-xl text-xs font-extrabold border transition bg-slate-900/80 border-white/15 text-slate-400';
+                label.textContent = 'Za kogo / Klasa / Przedmiot';
+                input.placeholder = 'np. za p. Kowalską • kl. 7a (Matematyka)';
+            } else {
+                btnO.className = 'py-2.5 rounded-xl text-xs font-extrabold border transition bg-purple-500/35 border-purple-400 text-white';
+                btnZ.className = 'py-2.5 rounded-xl text-xs font-extrabold border transition bg-slate-900/80 border-white/15 text-slate-400';
+                label.textContent = 'Cel oddelegowania / Wyjazd / Szkolenie';
+                input.placeholder = 'np. Wyjazd z klasą na konkurs / Szkolenie';
+            }
+        }
+
+        function setSubDateOffset(daysOffset) {
+            const d = new Date();
+            d.setDate(d.getDate() + daysOffset);
+            document.getElementById('sub-date-input').value = formatDateISO(d);
+        }
+
+        function openAddSubModal() {
+            setSubType('zastepstwo');
+            // Domyślnie ustawiamy na jutro (zgodnie z tym, że dostaje się je na następny dzień)
+            setSubDateOffset(1);
+            document.getElementById('sub-start-input').value = '08:55';
+            document.getElementById('sub-end-input').value = '09:40';
+            document.getElementById('sub-hours-input').value = '1';
+            document.getElementById('sub-desc-input').value = '';
+            document.getElementById('sub-place-input').value = '';
+            openModal('sub-modal');
+        }
+
+        function saveSubstitution() {
+            const date = document.getElementById('sub-date-input').value;
+            const start = document.getElementById('sub-start-input').value;
+            const end = document.getElementById('sub-end-input').value;
+            const hours = parseFloat(document.getElementById('sub-hours-input').value) || 1;
+            const desc = document.getElementById('sub-desc-input').value.trim();
+            const place = document.getElementById('sub-place-input').value.trim();
+
+            if (!date || !desc) {
+                showToast('Podaj datę oraz opis zastępstwa/oddelegowania!');
+                return;
+            }
+
+            appState.substitutions.push({
+                id: 'sub-' + Date.now(),
+                type: currentSubModalType,
+                date,
+                start,
+                end,
+                hours,
+                desc,
+                place
+            });
+
+            saveState();
+            closeModal('sub-modal');
+            renderSubstitutionsList();
+            renderCalendarEvents();
+            updateLiveDashboard();
+            showToast('Wpisano do ewidencji i kalendarza 📋');
+        }
+
+        function deleteSubstitution(id) {
+            appState.substitutions = appState.substitutions.filter(s => s.id !== id);
+            saveState();
+            renderSubstitutionsList();
+            renderCalendarEvents();
+            updateLiveDashboard();
+            showToast('Usunięto wpis');
+        }
+
+        function renderSubstitutionsList() {
+            const container = document.getElementById('substitutions-list');
+            const summaryEl = document.getElementById('sub-month-summary');
+            const now = new Date();
+            const currentMonthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+            const monthItems = appState.substitutions.filter(s => s.date.startsWith(currentMonthPrefix));
+            const totalSubHours = monthItems
+                .filter(s => s.type === 'zastepstwo')
+                .reduce((acc, s) => acc + (Number(s.hours) || 0), 0);
+            const totalDelegations = monthItems.filter(s => s.type === 'oddelegowanie').length;
+
+            summaryEl.textContent = `W tym miesiącu: ${totalSubHours} godz. zastępstw • ${totalDelegations} oddelegowań`;
+
+            if (appState.substitutions.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-3 px-2 rounded-2xl bg-slate-950/50 border border-dashed border-indigo-400/25 text-xs text-slate-300">
+                        Brak wpisanych zastępstw lub oddelegowań. Kliknij „+ Wpisz”, aby dodać na jutro lub inny dzień.
+                    </div>
+                `;
+                return;
+            }
+
+            const sorted = [...appState.substitutions].sort((a, b) => b.date.localeCompare(a.date));
+            container.innerHTML = sorted.map(s => {
+                const dObj = new Date(s.date + 'T00:00:00');
+                const dateFormatted = dObj.toLocaleDateString('pl-PL', { weekday: 'short', day: 'numeric', month: 'short' });
+                const isSub = s.type === 'zastepstwo';
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-2xl ${isSub ? 'bg-indigo-950/55 border border-indigo-400/30' : 'bg-purple-950/55 border border-purple-400/30'} gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${isSub ? 'bg-indigo-500/30 text-indigo-200' : 'bg-purple-500/30 text-purple-200'}">
+                                    ${isSub ? `📋 Zastępstwo (${s.hours}h)` : '🚗 Oddelegowanie'}
+                                </span>
+                                <span class="font-mono text-xs font-bold text-amber-200">${dateFormatted}</span>
+                                ${s.start && s.end ? `<span class="font-mono text-[11px] text-slate-300">${s.start}–${s.end}</span>` : ''}
+                            </div>
+                            <div class="text-xs font-bold text-white mt-1 truncate">${s.desc}</div>
+                            ${s.place ? `<div class="text-[11px] text-slate-300">📍 ${s.place}</div>` : ''}
+                        </div>
+                        <button onclick="deleteSubstitution('${s.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-300 shrink-0" title="Usuń">✕</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderTodayTomorrowSubstitutions(nowDateObj) {
+            const card = document.getElementById('sub-alert-card');
+            const listEl = document.getElementById('sub-alert-list');
+            const todayStr = formatDateISO(nowDateObj);
+
+            const tomorrowObj = new Date(nowDateObj);
+            tomorrowObj.setDate(tomorrowObj.getDate() + 1);
+            const tomorrowStr = formatDateISO(tomorrowObj);
+
+            const relevant = appState.substitutions.filter(s => s.date === todayStr || s.date === tomorrowStr);
+            if (relevant.length === 0) {
+                card.classList.add('hidden');
+                return;
+            }
+
+            card.classList.remove('hidden');
+            listEl.innerHTML = relevant.map(s => {
+                const whenBadge = s.date === todayStr
+                    ? '<span class="px-1.5 py-0.5 rounded bg-rose-500 text-white text-[10px] font-extrabold">DZIŚ</span>'
+                    : '<span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-extrabold">JUTRO</span>';
+                const label = s.type === 'zastepstwo' ? 'Zastępstwo' : 'Oddelegowanie';
+                return `
+                    <div class="text-xs text-white flex items-center gap-2 flex-wrap">
+                        ${whenBadge}
+                        <span class="font-bold text-indigo-200">${label}:</span>
+                        <span>${s.desc}</span>
+                        ${s.start ? `<span class="font-mono text-amber-200">(${s.start}–${s.end})</span>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== KALENDARZ ROKU SZKOLNEGO ====================
+        function countSchoolDaysBetween(startDate, endDate) {
+            let count = 0;
+            const cur = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+            const end = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
+            while (cur < end) {
+                cur.setDate(cur.getDate() + 1);
+                const d = cur.getDay();
+                if (d !== 0 && d !== 6) count++;
+            }
+            return count;
+        }
+
+        function renderCalendarEvents() {
+            const now = new Date();
+            const todayZero = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const ferie = VOIVODESHIP_FERIE[appState.voivodeship] || VOIVODESHIP_FERIE.lodzkie;
+
+            // Wplatamy również wpisane zastępstwa i oddelegowania do kalendarza
+            const subCalendarEvents = appState.substitutions.map(s => ({
+                id: s.id,
+                title: `${s.type === 'zastepstwo' ? '📋 Zastępstwo' : '🚗 Oddelegowanie'}: ${s.desc}`,
+                date: s.date,
+                type: 'sub',
+                timeInfo: s.start && s.end ? `${s.start}–${s.end}` : ''
+            }));
+
+            const allEvents = [
+                ...DEFAULT_EVENTS,
+                { id: 'ev-ferie', title: ferie.title, date: ferie.date, type: 'holiday' },
+                ...appState.customEvents,
+                ...subCalendarEvents
+            ].map(ev => {
+                const target = new Date(ev.date + 'T00:00:00');
+                const diffDays = Math.ceil((target - todayZero) / (1000 * 60 * 60 * 24));
+                const schoolDays = diffDays > 0 ? countSchoolDaysBetween(todayZero, target) : 0;
+                return { ...ev, target, diffDays, schoolDays };
+            })
+            .filter(ev => ev.diffDays >= 0)
+            .sort((a, b) => a.diffDays - b.diffDays);
+
+            const schoolStart = new Date('2026-09-01T00:00:00');
+            const schoolEnd = new Date('2027-06-25T00:00:00');
+            const totalYearDays = Math.max(1, (schoolEnd - schoolStart) / (1000 * 60 * 60 * 24));
+            const elapsedYearDays = Math.max(0, (todayZero - schoolStart) / (1000 * 60 * 60 * 24));
+            const pct = Math.min(100, Math.max(0, Math.round((elapsedYearDays / totalYearDays) * 100)));
+
+            document.getElementById('school-year-percent').textContent = `${pct}%`;
+            document.getElementById('school-year-bar').style.width = `${pct}%`;
+
+            const summerEv = allEvents.find(e => e.id === 'ev-summer');
+            if (summerEv) {
+                document.getElementById('cal-school-days-left').textContent = summerEv.schoolDays;
+                document.getElementById('cal-total-days-left').textContent = summerEv.diffDays;
+            }
+
+            if (allEvents.length > 0) {
+                document.getElementById('mini-next-event-name').textContent = allEvents[0].title;
+                document.getElementById('mini-next-event-days').textContent = allEvents[0].diffDays === 0 ? 'DZIŚ' : allEvents[0].schoolDays;
+            }
+
+            const container = document.getElementById('calendar-events-list');
+            container.innerHTML = allEvents.map(ev => {
+                const dateFormatted = ev.target.toLocaleDateString('pl-PL', { weekday: 'short', day: 'numeric', month: 'long' });
+                const isCustom = ev.type === 'custom';
+                const isSub = ev.type === 'sub';
+                return `
+                    <div class="frost-card rounded-2xl p-3.5 flex items-center justify-between gap-3 ${isSub ? 'border-indigo-400/40 bg-indigo-950/35' : ''}">
+                        <div class="min-w-0">
+                            <div class="text-sm font-bold text-white truncate">${ev.title}</div>
+                            <div class="text-xs text-slate-300 capitalize mt-0.5">
+                                ${dateFormatted} ${ev.timeInfo ? `• <span class="font-mono text-amber-200">${ev.timeInfo}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <div class="text-right">
+                                <div class="font-mono text-base font-extrabold text-amber-300">
+                                    ${ev.diffDays === 0 ? 'DZIŚ' : `${ev.diffDays} dni`}
+                                </div>
+                                ${ev.diffDays > 0 ? `<div class="text-[10px] text-emerald-300 font-semibold">${ev.schoolDays} dni nauki</div>` : ''}
+                            </div>
+                            ${isCustom ? `<button onclick="deleteCustomEvent('${ev.id}')" class="p-1.5 text-slate-400 hover:text-rose-400">✕</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function changeVoivodeship(val) {
+            appState.voivodeship = val;
+            saveState();
+            renderCalendarEvents();
+            showToast('Zaktualizowano termin ferii');
+        }
+
+        function addCustomEvent() {
+            const title = document.getElementById('new-event-title').value.trim();
+            const date = document.getElementById('new-event-date').value;
+            if (!title || !date) {
+                showToast('Wpisz nazwę i wybierz datę!');
+                return;
+            }
+            appState.customEvents.push({ id: 'cust-' + Date.now(), title: '📌 ' + title, date, type: 'custom' });
+            saveState();
+            closeModal('add-event-modal');
+            renderCalendarEvents();
+            document.getElementById('new-event-title').value = '';
+            showToast('Wydarzenie dodane');
+        }
+
+        function deleteCustomEvent(id) {
+            appState.customEvents = appState.customEvents.filter(e => e.id !== id);
+            saveState();
+            renderCalendarEvents();
+            showToast('Usunięto wydarzenie');
+        }
+
+        // ==================== NAWIGACJA I MODALE ====================
+        function switchTab(tabName) {
+            ['now', 'plan', 'duties', 'workcard', 'bells', 'calendar'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                const navBtn = document.getElementById(`nav-${t}`);
+                navBtn.classList.remove('text-amber-300');
+                navBtn.classList.add('text-slate-400');
+            });
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            activeBtn.classList.remove('text-slate-400');
+            activeBtn.classList.add('text-amber-300');
+
+            if (tabName === 'plan') renderPlanItems();
+            if (tabName === 'duties') renderDutiesList();
+            if (tabName === 'workcard') renderWorkCard();
+            if (tabName === 'calendar') {
+                renderSubstitutionsList();
+                renderCalendarEvents();
+            }
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // ==================== SYMULACJA I CZYSZCZENIE ====================
+        function applySimulation() {
+            simulation.active = true;
+            simulation.day = Number(document.getElementById('sim-day').value);
+            simulation.timeStr = document.getElementById('sim-time').value || '08:48';
+            document.getElementById('sim-btn-label').textContent = `${DAY_SHORT[simulation.day]} ${simulation.timeStr}`;
+            document.getElementById('live-dot').className = 'w-2 h-2 rounded-full bg-amber-400';
+            closeModal('sim-modal');
+            updateLiveDashboard();
+            showToast('Tryb testowy aktywny');
+        }
+
+        function resetSimulation() {
+            simulation.active = false;
+            document.getElementById('sim-btn-label').textContent = 'Na żywo';
+            document.getElementById('live-dot').className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+            closeModal('sim-modal');
+            updateLiveDashboard();
+            showToast('Przywrócono czas rzeczywisty');
+        }
+
+        function clearAllLessonsAndDuties() {
+            appState.lessons = [];
+            appState.duties = [];
+            saveState();
+            closeModal('clear-modal');
+            renderPlanItems();
+            renderDutiesList();
+            updateLiveDashboard();
+            showToast('Wyczyszczono plan i dyżury');
+        }
+
+        function restoreDemoData() {
+            appState.lessons = JSON.parse(JSON.stringify(DEFAULT_DEMO_LESSONS));
+            appState.duties = JSON.parse(JSON.stringify(DEFAULT_DEMO_DUTIES));
+            saveState();
+            closeModal('clear-modal');
+            renderPlanItems();
+            renderDutiesList();
+            updateLiveDashboard();
+            showToast('Przywrócono przykładowy plan');
+        }
+
+        // ==================== ŚNIEG W TLE ====================
+        function toggleSnow() {
+            appState.snowEnabled = !appState.snowEnabled;
+            const canvas = document.getElementById('snow-canvas');
+            const btn = document.getElementById('snow-toggle-btn');
+            canvas.style.display = appState.snowEnabled ? 'block' : 'none';
+            btn.classList.toggle('opacity-40', !appState.snowEnabled);
+            saveState();
+        }
+
+        function initSnow() {
+            const canvas = document.getElementById('snow-canvas');
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            const flakes = Array.from({ length: 48 }, (_, idx) => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: Math.random() * 2.4 + 1.2,
+                speedY: Math.random() * 0.65 + 0.28,
+                speedX: Math.random() * 0.4 - 0.2,
+                isGold: idx % 5 === 0,
+                opacity: Math.random() * 0.5 + 0.25
+            }));
+
+            function drawSnow() {
+                if (appState.snowEnabled) {
+                    ctx.clearRect(0, 0, width, height);
+                    for (const f of flakes) {
+                        ctx.beginPath();
+                        ctx.fillStyle = f.isGold
+                            ? `rgba(253, 224, 71, ${f.opacity})`
+                            : `rgba(248, 250, 252, ${f.opacity})`;
+                        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        f.y += f.speedY;
+                        f.x += f.speedX;
+                        if (f.y > height) {
+                            f.y = -5;
+                            f.x = Math.random() * width;
+                        }
+                        if (f.x > width) f.x = 0;
+                        if (f.x < 0) f.x = width;
+                    }
+                }
+                requestAnimationFrame(drawSnow);
+            }
+            drawSnow();
+        }
+
+        // ==================== EKSPORT PLIKU NA TELEFON / GITHUB ====================
+        function downloadStandaloneHTML() {
+            const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Pobrano plik index.html (gotowy na GitHub)!');
+        }
+
+        function exportBackupJSON() {
+            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `asystent-sosw-kopia-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Pobrano kopię zapasową!');
+        }
+
+        // ==================== LOGIKA KARTY PRACY (L / U / G, E / P / Z) ====================
+        const WC_LEVELS = ['l', 'u', 'g'];
+        const WC_LEVEL_LABELS = { l: 'l (lekki)', u: 'u (umiarkowany)', g: 'g (głęboki)' };
+        const WC_STATUS_CYCLE = ['WORK', 'W', 'L4', 'ODD'];
+
+        function wcRound2(v) {
+            return Math.round((v + Number.EPSILON) * 100) / 100;
+        }
+
+        function wcFmtNum(v) {
+            if (!v || Math.abs(v) < 0.001) return '0';
+            return Number.isInteger(v) ? String(v) : v.toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
+        }
+
+        function getWorkCardBucket(year, month) {
+            const key = `${year}_${month}`;
+            if (!appState.workCard.months[key]) {
+                appState.workCard.months[key] = {
+                    statuses: {},
+                    hours: {},
+                    activeLevelTab: 'u'
+                };
+            }
+            return appState.workCard.months[key];
+        }
+
+        function getWorkCardWeeks(year, month) {
+            const firstDay = new Date(year, month - 1, 1);
+            const lastDay = new Date(year, month, 0);
+
+            const monday = new Date(firstDay);
+            const dow = monday.getDay();
+            const diff = dow === 0 ? -6 : 1 - dow;
+            monday.setDate(monday.getDate() + diff);
+
+            const weeks = [];
+            const cursor = new Date(monday);
+
+            while (cursor <= lastDay) {
+                const days = [];
+                let firstIn = null;
+                let lastIn = null;
+
+                for (let i = 0; i < 5; i++) {
+                    const d = new Date(cursor);
+                    d.setDate(cursor.getDate() + i);
+                    const inMonth = (d.getFullYear() === year && d.getMonth() === month - 1);
+                    if (inMonth) {
+                        if (!firstIn) firstIn = d;
+                        lastIn = d;
+                    }
+                    days.push({
+                        date: d,
+                        iso: formatDateISO(d),
+                        shortDate: `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}`,
+                        dayNumber: i + 1,
+                        inMonth
+                    });
+                }
+
+                if (firstIn && lastIn) {
+                    const fmtPL = dt => `${String(dt.getDate()).padStart(2, '0')}.${String(dt.getMonth() + 1).padStart(2, '0')}`;
+                    weeks.push({
+                        label: `${fmtPL(firstIn)} – ${fmtPL(lastIn)}`,
+                        days
+                    });
+                }
+                cursor.setDate(cursor.getDate() + 7);
+            }
+            return weeks;
+        }
+
+        function calculateWorkCardWeek(week, bucket) {
+            const wc = appState.workCard;
+            let activeDays = 0;
+            week.days.forEach(d => {
+                if (!d.inMonth) return;
+                const st = bucket.statuses[d.iso] || 'WORK';
+                if (st === 'WORK') activeDays++;
+            });
+
+            const exactNorm = Number((wc.etat * (activeDays / 5)).toFixed(4));
+            const roundedNorm = Math.round(exactNorm);
+            const wasNormRounded = Math.abs(roundedNorm - exactNorm) > 0.001;
+
+            const rawP = { l: 0, u: 0, g: 0 };
+            const rawZ = { l: 0, u: 0, g: 0 };
+
+            week.days.forEach(d => {
+                if (!d.inMonth) return;
+                const st = bucket.statuses[d.iso] || 'WORK';
+                WC_LEVELS.forEach(lvl => {
+                    if (st === 'WORK') {
+                        const p = parseFloat(bucket.hours[`${d.iso}_${lvl}_P`]) || 0;
+                        rawP[lvl] = wcRound2(rawP[lvl] + p);
+                    }
+                    const z = parseFloat(bucket.hours[`${d.iso}_${lvl}_Z`]) || 0;
+                    rawZ[lvl] = wcRound2(rawZ[lvl] + z);
+                });
+            });
+
+            const realizedP = wcRound2(rawP.l + rawP.u + rawP.g);
+            const totalE = wcRound2(Math.min(roundedNorm, realizedP));
+
+            const rawDiff = Number(Math.max(0, realizedP - exactNorm).toFixed(4));
+            const roundedDiff = Math.round(rawDiff);
+            const totalP = wcRound2(Math.min(wc.overtimeCap, roundedDiff));
+
+            const prio = wc.priority || 'u';
+            const order = prio === 'seq' ? [...WC_LEVELS] : [prio, ...WC_LEVELS.filter(x => x !== prio)];
+
+            const distP = { l: 0, u: 0, g: 0 };
+            const distE = { l: 0, u: 0, g: 0 };
+            let remP = totalP;
+
+            order.forEach(lvl => {
+                const take = wcRound2(Math.min(rawP[lvl], remP));
+                distP[lvl] = take;
+                remP = wcRound2(remP - take);
+            });
+
+            let remE = totalE;
+            WC_LEVELS.forEach(lvl => {
+                const avail = wcRound2(Math.max(0, rawP[lvl] - distP[lvl]));
+                const take = wcRound2(Math.min(avail, remE));
+                distE[lvl] = take;
+                remE = wcRound2(remE - take);
+            });
+
+            return {
+                activeDays,
+                exactNorm: wcRound2(exactNorm),
+                roundedNorm,
+                wasNormRounded,
+                realizedP,
+                totalE,
+                totalP,
+                E: distE,
+                P: distP,
+                Z: rawZ
+            };
+        }
+
+        let wcZModalLevel = 'u';
+
+        function renderWorkCard() {
+            const wc = appState.workCard;
+            document.getElementById('wc-month-select').value = wc.month;
+            document.getElementById('wc-year-select').value = wc.year;
+            document.getElementById('wc-etat-input').value = wc.etat;
+            document.getElementById('wc-cap-input').value = wc.overtimeCap;
+            document.getElementById('wc-prio-select').value = wc.priority;
+
+            const bucket = getWorkCardBucket(wc.year, wc.month);
+            const weeks = getWorkCardWeeks(wc.year, wc.month);
+
+            const sumMonth = {
+                l: { E: 0, P: 0, Z: 0 },
+                u: { E: 0, P: 0, Z: 0 },
+                g: { E: 0, P: 0, Z: 0 }
+            };
+
+            let weeksHtml = '';
+
+            weeks.forEach((week, wIdx) => {
+                const calc = calculateWorkCardWeek(week, bucket);
+                WC_LEVELS.forEach(lvl => {
+                    sumMonth[lvl].E = wcRound2(sumMonth[lvl].E + calc.E[lvl]);
+                    sumMonth[lvl].P = wcRound2(sumMonth[lvl].P + calc.P[lvl]);
+                    sumMonth[lvl].Z = wcRound2(sumMonth[lvl].Z + calc.Z[lvl]);
+                });
+
+                const weekSumZ = wcRound2(calc.Z.l + calc.Z.u + calc.Z.g);
+                const normText = calc.wasNormRounded
+                    ? `${wcFmtNum(calc.exactNorm)}h → ${wcFmtNum(calc.roundedNorm)}h`
+                    : `${wcFmtNum(calc.roundedNorm)}h`;
+
+                // Kafelki dni Pn-Pt w karcie tygodnia — od razu widoczne wiersze l / u / g bez ciasnego pola Z
+                const daysGridHtml = week.days.map((d, dIdx) => {
+                    const dayShort = ['PN', 'WT', 'ŚR', 'CZW', 'PT'][dIdx];
+                    if (!d.inMonth) {
+                        return `
+                            <div class="p-1.5 rounded-2xl bg-slate-950/40 border border-white/5 text-center opacity-40 flex flex-col justify-center">
+                                <div class="text-[10px] font-bold text-slate-400">${dayShort}</div>
+                                <div class="text-[9px] text-slate-500 mt-1">poza</div>
+                            </div>
+                        `;
+                    }
+
+                    const st = bucket.statuses[d.iso] || 'WORK';
+                    const stBadge = {
+                        WORK: { label: 'Praca', cls: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/35' },
+                        W: { label: 'W', cls: 'bg-slate-600 text-white border-slate-400' },
+                        L4: { label: 'L4', cls: 'bg-rose-600 text-white border-rose-400' },
+                        ODD: { label: 'ODD', cls: 'bg-purple-600 text-white border-purple-400' }
+                    }[st];
+
+                    const dayZSum = WC_LEVELS.reduce((acc, lvl) => acc + (parseFloat(bucket.hours[`${d.iso}_${lvl}_Z`]) || 0), 0);
+
+                    const inputsHtml = st === 'WORK' ? `
+                        <div class="w-full space-y-1 mt-0.5">
+                            ${WC_LEVELS.map(lvl => {
+                                const val = bucket.hours[`${d.iso}_${lvl}_P`] ?? '';
+                                const lvlColor = lvl === 'l' ? 'text-sky-300' : (lvl === 'u' ? 'text-emerald-300' : 'text-rose-300');
+                                return `
+                                    <div class="relative flex items-center">
+                                        <span class="absolute left-1.5 text-[10px] font-extrabold uppercase ${lvlColor} pointer-events-none">${lvl}</span>
+                                        <input type="number" step="0.5" min="0" max="24" value="${val}" placeholder="·"
+                                            onchange="setWorkCardHour('${d.iso}', '${lvl}', 'P', this.value)"
+                                            class="w-full pl-4 pr-1 py-1 rounded-lg bg-slate-900/95 border border-white/15 text-center font-mono text-xs font-bold text-white focus:border-amber-400 focus:outline-none">
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                        ${dayZSum > 0 ? `<div class="text-[9px] font-mono font-bold text-amber-300 mt-0.5">+${wcFmtNum(dayZSum)}h Z</div>` : ''}
+                    ` : `
+                        <div class="py-6 text-xs font-extrabold text-slate-300">${st}</div>
+                    `;
+
+                    return `
+                        <div class="p-1.5 rounded-2xl bg-slate-950/80 border ${st === 'WORK' ? 'border-white/15' : 'border-amber-400/40'} flex flex-col items-center gap-1">
+                            <div class="text-[10px] font-extrabold text-slate-200">${dayShort} <span class="font-normal text-slate-400">${d.shortDate.slice(0, 2)}</span></div>
+                            <button type="button" onclick="cycleWorkCardDayStatus('${d.iso}')" class="w-full py-0.5 rounded-lg text-[10px] font-extrabold border ${stBadge.cls} transition" title="Dotknij, aby zmienić status (Praca / W / L4 / ODD)">
+                                ${stBadge.label}
+                            </button>
+                            ${inputsHtml}
+                        </div>
+                    `;
+                }).join('');
+
+                weeksHtml += `
+                    <div class="frost-card rounded-3xl p-3.5 space-y-2.5 border-white/15">
+                        <!-- Nagłówek tygodnia -->
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <div class="text-xs font-extrabold text-white">Tydzień ${wIdx + 1}: <span class="text-amber-300 font-mono">${week.label}</span></div>
+                                <div class="text-[11px] text-slate-300 mt-0.5">
+                                    Norma: <strong class="text-blue-300">${normText}</strong> (${calc.activeDays}/5 dni) • Z planu: <strong class="text-white">${wcFmtNum(calc.realizedP)}h</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Siatka 5 dni z wyraźnymi wierszami l / u / g -->
+                        <div class="grid grid-cols-5 gap-1.5">
+                            ${daysGridHtml}
+                        </div>
+
+                        <!-- Wyliczony wynik tygodnia -->
+                        <div class="grid grid-cols-3 gap-2 pt-1 border-t border-white/10 text-center text-xs">
+                            <div class="py-1.5 px-2 rounded-xl bg-blue-500/15 border border-blue-400/25">
+                                <span class="text-[10px] text-blue-300 block">Etat (E)</span>
+                                <strong class="font-mono text-sm text-white">${wcFmtNum(calc.totalE)}h</strong>
+                            </div>
+                            <div class="py-1.5 px-2 rounded-xl bg-emerald-500/15 border border-emerald-400/25">
+                                <span class="text-[10px] text-emerald-300 block">Ponadw. (P)</span>
+                                <strong class="font-mono text-sm text-emerald-200">${wcFmtNum(calc.totalP)}h</strong>
+                            </div>
+                            <div class="py-1.5 px-2 rounded-xl bg-amber-500/15 border border-amber-400/25">
+                                <span class="text-[10px] text-amber-300 block">Zastęp. (Z)</span>
+                                <strong class="font-mono text-sm text-amber-200">${wcFmtNum(weekSumZ)}h</strong>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('wc-weeks-container').innerHTML = weeksHtml;
+
+            // Aktualizacja podsumowania miesięcznego
+            const totE = wcRound2(sumMonth.l.E + sumMonth.u.E + sumMonth.g.E);
+            const totP = wcRound2(sumMonth.l.P + sumMonth.u.P + sumMonth.g.P);
+            const totZ = wcRound2(sumMonth.l.Z + sumMonth.u.Z + sumMonth.g.Z);
+            const grandTotal = wcRound2(totE + totP + totZ);
+
+            document.getElementById('wc-sum-E').textContent = `${wcFmtNum(totE)}h`;
+            document.getElementById('wc-sum-P').textContent = `${wcFmtNum(totP)}h`;
+            document.getElementById('wc-sum-Z').textContent = `${wcFmtNum(totZ)}h`;
+            document.getElementById('wc-total-all-badge').textContent = `Razem: ${wcFmtNum(grandTotal)}h`;
+
+            document.getElementById('wc-summary-levels-body').innerHTML = WC_LEVELS.map(lvl => `
+                <tr>
+                    <td class="py-2 px-2.5 text-left font-sans font-bold text-slate-200">${WC_LEVEL_LABELS[lvl]}</td>
+                    <td class="py-2 px-2 font-bold text-blue-200">${wcFmtNum(sumMonth[lvl].E)}</td>
+                    <td class="py-2 px-2 font-bold text-emerald-200">${wcFmtNum(sumMonth[lvl].P)}</td>
+                    <td class="py-2 px-2 font-bold text-amber-200">${wcFmtNum(sumMonth[lvl].Z)}</td>
+                </tr>
+            `).join('');
+
+            renderWorkCardZList(weeks, bucket);
+        }
+
+        function renderWorkCardZList(weeks, bucket) {
+            const container = document.getElementById('wc-z-list-container');
+            const entries = [];
+
+            weeks.forEach(w => {
+                w.days.forEach(d => {
+                    if (!d.inMonth) return;
+                    WC_LEVELS.forEach(lvl => {
+                        const val = parseFloat(bucket.hours[`${d.iso}_${lvl}_Z`]) || 0;
+                        if (val > 0) {
+                            entries.push({ iso: d.iso, dateObj: d.date, lvl, hours: val });
+                        }
+                    });
+                });
+            });
+
+            if (entries.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-4 px-3 rounded-2xl bg-slate-950/50 border border-dashed border-amber-400/25 text-xs text-slate-300">
+                        Brak wpisanych zastępstw (Z) w tym miesiącu. Kliknij <strong>„+ Dodaj Z”</strong> lub wczytaj je z planu.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = entries.map(item => {
+                const dateFormatted = item.dateObj.toLocaleDateString('pl-PL', { weekday: 'short', day: '2-digit', month: '2-digit' });
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-2xl bg-amber-950/45 border border-amber-400/30 gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-2 py-1 rounded-lg bg-amber-400 text-slate-950 font-mono text-xs font-extrabold uppercase">${item.lvl}</span>
+                            <div>
+                                <div class="text-xs font-bold text-white capitalize">${dateFormatted}</div>
+                                <div class="text-[11px] text-amber-200/85">${WC_LEVEL_LABELS[item.lvl]}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="number" step="0.5" min="0" max="15" value="${item.hours}"
+                                onchange="setWorkCardHour('${item.iso}', '${item.lvl}', 'Z', this.value)"
+                                class="w-16 py-1 px-2 rounded-xl bg-slate-950 border border-amber-400/40 text-center font-mono text-xs font-extrabold text-amber-200 focus:outline-none">
+                            <button type="button" onclick="setWorkCardHour('${item.iso}', '${item.lvl}', 'Z', 0)" class="p-1.5 text-slate-400 hover:text-rose-300" title="Usuń">✕</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectWcZModalLevel(lvl) {
+            wcZModalLevel = lvl;
+            WC_LEVELS.forEach(x => {
+                const btn = document.getElementById(`wc-z-lvl-${x}`);
+                if (x === lvl) {
+                    btn.className = 'py-2.5 rounded-xl text-xs font-extrabold border border-amber-300 bg-amber-400/30 text-amber-100 transition';
+                } else {
+                    btn.className = 'py-2.5 rounded-xl text-xs font-bold border border-white/10 bg-slate-900/70 text-slate-400 transition';
+                }
+            });
+        }
+
+        function openWcZModal() {
+            const wc = appState.workCard;
+            const weeks = getWorkCardWeeks(wc.year, wc.month);
+            const daySelect = document.getElementById('wc-z-day-select');
+
+            const options = [];
+            weeks.forEach(w => {
+                w.days.forEach(d => {
+                    if (!d.inMonth) return;
+                    const label = d.date.toLocaleDateString('pl-PL', { weekday: 'long', day: '2-digit', month: '2-digit' });
+                    options.push(`<option value="${d.iso}">${label}</option>`);
+                });
+            });
+            daySelect.innerHTML = options.join('');
+            selectWcZModalLevel(wc.priority && wc.priority !== 'seq' ? wc.priority : 'u');
+            document.getElementById('wc-z-hours-input').value = '1';
+            openModal('wc-z-modal');
+        }
+
+        function saveWcZEntry() {
+            const iso = document.getElementById('wc-z-day-select').value;
+            const hrs = parseFloat(document.getElementById('wc-z-hours-input').value) || 0;
+            if (!iso || hrs <= 0) {
+                showToast('Podaj poprawną liczbę godzin zastępstwa!');
+                return;
+            }
+            const bucket = getWorkCardBucket(appState.workCard.year, appState.workCard.month);
+            const key = `${iso}_${wcZModalLevel}_Z`;
+            const existing = parseFloat(bucket.hours[key]) || 0;
+            bucket.hours[key] = wcRound2(existing + hrs);
+
+            saveState();
+            closeModal('wc-z-modal');
+            renderWorkCard();
+            showToast(`Dodano ${wcFmtNum(hrs)}h zastępstwa (${wcZModalLevel}) 📋`);
+        }
+
+        function changeWorkCardPeriod() {
+            appState.workCard.month = Number(document.getElementById('wc-month-select').value);
+            appState.workCard.year = Number(document.getElementById('wc-year-select').value);
+            saveState();
+            renderWorkCard();
+        }
+
+        function updateWorkCardParams() {
+            appState.workCard.etat = parseFloat(document.getElementById('wc-etat-input').value) || 18;
+            appState.workCard.overtimeCap = parseFloat(document.getElementById('wc-cap-input').value) || 0;
+            appState.workCard.priority = document.getElementById('wc-prio-select').value || 'u';
+            saveState();
+            renderWorkCard();
+        }
+
+        function setWorkCardActiveLevel(lvl) {
+            const bucket = getWorkCardBucket(appState.workCard.year, appState.workCard.month);
+            bucket.activeLevelTab = lvl;
+            saveState();
+            renderWorkCard();
+        }
+
+        function cycleWorkCardDayStatus(iso) {
+            const bucket = getWorkCardBucket(appState.workCard.year, appState.workCard.month);
+            const cur = bucket.statuses[iso] || 'WORK';
+            const next = WC_STATUS_CYCLE[(WC_STATUS_CYCLE.indexOf(cur) + 1) % WC_STATUS_CYCLE.length];
+            bucket.statuses[iso] = next;
+            saveState();
+            renderWorkCard();
+        }
+
+        function setWorkCardHour(iso, lvl, kind, val) {
+            const bucket = getWorkCardBucket(appState.workCard.year, appState.workCard.month);
+            const num = parseFloat(val);
+            if (!val || isNaN(num) || num <= 0) {
+                delete bucket.hours[`${iso}_${lvl}_${kind}`];
+            } else {
+                bucket.hours[`${iso}_${lvl}_${kind}`] = num;
+            }
+            saveState();
+            renderWorkCard();
+        }
+
+        function autoFillWorkCardFromPlan() {
+            const wc = appState.workCard;
+            const bucket = getWorkCardBucket(wc.year, wc.month);
+            const weeks = getWorkCardWeeks(wc.year, wc.month);
+            const targetLvl = (wc.priority && wc.priority !== 'seq') ? wc.priority : 'u';
+
+            // Liczymy ile zajęć przypada na każdy dzień tygodnia (1..5) w Twoim wpisanym planie
+            const hoursByWeekday = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+            appState.lessons.forEach(l => {
+                if (l.day >= 1 && l.day <= 5) {
+                    const durMins = Math.max(45, timeToMinutes(l.end) - timeToMinutes(l.start));
+                    const hrs = Math.max(1, Math.round((durMins / 45) * 2) / 2);
+                    hoursByWeekday[l.day] = wcRound2(hoursByWeekday[l.day] + hrs);
+                }
+            });
+
+            bucket.hours = {};
+            bucket.statuses = {};
+
+            weeks.forEach(week => {
+                week.days.forEach(d => {
+                    if (!d.inMonth) return;
+                    const planHrs = hoursByWeekday[d.dayNumber] || 0;
+                    if (planHrs > 0) {
+                        bucket.hours[`${d.iso}_${targetLvl}_P`] = planHrs;
+                    }
+
+                    // Sprawdzamy, czy w tym dniu wpisano zastępstwo lub oddelegowanie w zakładce "Rok"
+                    const daySubs = appState.substitutions.filter(s => s.date === d.iso);
+                    const hasDelegation = daySubs.some(s => s.type === 'oddelegowanie');
+                    if (hasDelegation) {
+                        bucket.statuses[d.iso] = 'ODD';
+                    }
+                    const subHrs = daySubs
+                        .filter(s => s.type === 'zastepstwo')
+                        .reduce((acc, s) => acc + (Number(s.hours) || 0), 0);
+                    if (subHrs > 0) {
+                        bucket.hours[`${d.iso}_${targetLvl}_Z`] = subHrs;
+                    }
+                });
+            });
+
+            saveState();
+            renderWorkCard();
+            showToast(`Wczytano godziny z planu i zastępstw na stopień "${targetLvl}" ⚡`);
+        }
+
+        function copyWorkCardFirstWeek() {
+            const wc = appState.workCard;
+            const bucket = getWorkCardBucket(wc.year, wc.month);
+            const weeks = getWorkCardWeeks(wc.year, wc.month);
+            if (weeks.length < 2) return;
+
+            const templateByDayIdx = {};
+            weeks[0].days.forEach((d, idx) => {
+                if (!d.inMonth) return;
+                templateByDayIdx[idx] = {};
+                WC_LEVELS.forEach(lvl => {
+                    templateByDayIdx[idx][`${lvl}_P`] = bucket.hours[`${d.iso}_${lvl}_P`] || 0;
+                });
+            });
+
+            for (let w = 1; w < weeks.length; w++) {
+                weeks[w].days.forEach((d, idx) => {
+                    if (!d.inMonth || !templateByDayIdx[idx]) return;
+                    WC_LEVELS.forEach(lvl => {
+                        const val = templateByDayIdx[idx][`${lvl}_P`];
+                        if (val > 0) {
+                            bucket.hours[`${d.iso}_${lvl}_P`] = val;
+                        } else {
+                            delete bucket.hours[`${d.iso}_${lvl}_P`];
+                        }
+                    });
+                });
+            }
+
+            saveState();
+            renderWorkCard();
+            showToast('Powielono 1. tydzień na cały miesiąc 📋');
+        }
+
+        function clearWorkCardMonth() {
+            const wc = appState.workCard;
+            const key = `${wc.year}_${wc.month}`;
+            delete appState.workCard.months[key];
+            saveState();
+            renderWorkCard();
+            showToast('Wyczyszczono kartę dla wybranego miesiąca');
+        }
+
+        // ==================== START APLIKACJI ====================
+        window.onload = function() {
+            loadState();
+            selectPlanDay(appState.selectedPlanDay);
+            selectDutyFilter('all');
+            renderSubstitutionsList();
+            renderCalendarEvents();
+            renderWorkCard();
+            updateLiveDashboard();
+            initSnow();
+            setInterval(updateLiveDashboard, 1000);
+        };
+    </script>
+</body>
+</html>
