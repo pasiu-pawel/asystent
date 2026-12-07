@@ -147,38 +147,38 @@
             <span class="light-bulb"></span><span class="light-bulb"></span><span class="light-bulb"></span><span class="light-bulb"></span>
         </div>
 
-        <div class="max-w-2xl mx-auto px-4 pb-3 pt-1 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-600 via-amber-500 to-emerald-600 flex items-center justify-center shadow-lg shadow-rose-900/40 border border-amber-200/40 shrink-0 text-lg">
+        <div class="max-w-2xl mx-auto px-3 sm:px-4 pb-3 pt-1 flex items-center justify-between gap-1.5 min-w-0">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-rose-600 via-amber-500 to-emerald-600 flex items-center justify-center shadow-lg shadow-rose-900/40 border border-amber-200/40 shrink-0 text-base sm:text-lg">
                     🎄
                 </div>
-                <div>
+                <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
-                        <h1 class="font-bold text-base tracking-tight text-white">Asystent SOSW</h1>
-                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-gradient-to-r from-rose-500/30 to-amber-500/30 text-amber-200 border border-amber-300/40 font-semibold">Zima ✨</span>
+                        <h1 class="font-bold text-sm sm:text-base tracking-tight text-white truncate">Asystent SOSW</h1>
+                        <span class="hidden min-[380px]:inline-block text-[10px] px-2 py-0.5 rounded-full bg-gradient-to-r from-rose-500/30 to-amber-500/30 text-amber-200 border border-amber-300/40 font-semibold shrink-0">Zima ✨</span>
                     </div>
-                    <p id="header-date" class="text-xs text-emerald-200/85 capitalize">Ładowanie daty...</p>
+                    <p id="header-date" class="text-[11px] sm:text-xs text-emerald-200/85 capitalize truncate">Ładowanie daty...</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
                 <!-- Przycisk ustawień dzwonków -->
-                <button onclick="openModal('sound-modal')" id="sound-toggle-btn" class="p-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 hover:bg-amber-500/30 transition flex items-center gap-1" title="Dzwonki dyżurów i przerw">
-                    <span id="sound-status-icon" class="text-sm">🔔</span>
+                <button onclick="openModal('sound-modal')" id="sound-toggle-btn" class="p-1.5 sm:p-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 hover:bg-amber-500/30 transition flex items-center justify-center" title="Dzwonki dyżurów i przerw">
+                    <span id="sound-status-icon" class="text-sm leading-none">🔔</span>
                 </button>
                 <!-- Przycisk Śniegu -->
-                <button onclick="toggleSnow()" id="snow-toggle-btn" class="p-2 rounded-xl bg-sky-500/20 border border-sky-400/35 text-sky-200 hover:bg-sky-500/30 transition" title="Włącz/wyłącz śnieg">
-                    <span class="text-sm">❄️</span>
+                <button onclick="toggleSnow()" id="snow-toggle-btn" class="p-1.5 sm:p-2 rounded-xl bg-sky-500/20 border border-sky-400/35 text-sky-200 hover:bg-sky-500/30 transition flex items-center justify-center" title="Włącz/wyłącz śnieg">
+                    <span class="text-sm leading-none">❄️</span>
                 </button>
                 <!-- Przycisk Symulacji Godziny -->
-                <button onclick="openModal('sim-modal')" id="sim-badge-btn" class="px-2.5 py-2 rounded-xl bg-emerald-950/80 border border-emerald-400/35 text-xs font-medium text-emerald-200 hover:border-amber-400/60 transition flex items-center gap-1.5" title="Symuluj dowolną godzinę">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" id="live-dot"></span>
-                    <span id="sim-btn-label">Na żywo</span>
+                <button onclick="openModal('sim-modal')" id="sim-badge-btn" class="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-emerald-950/80 border border-emerald-400/35 text-[11px] sm:text-xs font-medium text-emerald-200 hover:border-amber-400/60 transition flex items-center gap-1" title="Symuluj dowolną godzinę">
+                    <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" id="live-dot"></span>
+                    <span id="sim-btn-label" class="hidden min-[410px]:inline">Na żywo</span>
                 </button>
                 <!-- Przycisk Konta i Synchronizacji w Chmurze -->
-                <button onclick="openAccountModal()" id="account-header-btn" class="px-2.5 py-2 rounded-xl bg-rose-500/20 border border-rose-400/35 text-rose-200 hover:bg-rose-500/30 transition flex items-center gap-1.5 text-xs font-bold" title="Konto i synchronizacja między urządzeniami">
-                    <span id="account-header-icon">👤</span>
-                    <span id="account-header-label" class="max-w-[76px] truncate">Konto</span>
+                <button onclick="openAccountModal()" id="account-header-btn" class="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-rose-500/20 border border-rose-400/35 text-rose-200 hover:bg-rose-500/30 transition flex items-center gap-1 text-[11px] sm:text-xs font-bold shrink-0" title="Konto i synchronizacja między urządzeniami">
+                    <span id="account-header-icon" class="leading-none">👤</span>
+                    <span id="account-header-label" class="max-w-[56px] sm:max-w-[76px] truncate">Konto</span>
                 </button>
             </div>
         </div>
@@ -1252,12 +1252,7 @@
             }
         };
 
-        let simulation = {
-            active: false,
-            day: 5,
-            timeStr: '08:48'
-        };
-
+        let simulation = { active: false, day: 5, timeStr: '08:48' };
         let editingLessonId = null;
         let currentModalCategory = 'lesson';
         let editingDutyId = null;
@@ -1265,80 +1260,66 @@
         let currentSubModalType = 'zastepstwo';
         let lastTriggeredAlertKey = '';
 
-        // ==================== PAMIĘĆ LOKALNA + ODZYSKIWANIE Z LINKU ====================
-        function tryRestoreFromUrlHash() {
-            try {
-                const hash = window.location.hash;
-                if (hash && hash.startsWith('#plan=')) {
-                    const encoded = decodeURIComponent(hash.slice(6));
-                    const jsonStr = decodeURIComponent(escape(atob(encoded)));
-                    const imported = JSON.parse(jsonStr);
-                    if (imported && (Array.isArray(imported.lessons) || Array.isArray(imported.duties))) {
-                        appState.lessons = imported.lessons || [];
-                        appState.duties = imported.duties || [];
+        function loadState() {
+            const raw = localStorage.getItem('sosw_teacher_festive_clean_v1');
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    appState = {
+                        ...appState,
+                        ...parsed,
+                        soundSettings: { ...appState.soundSettings, ...(parsed.soundSettings || {}) },
+                        workCard: {
+                            ...appState.workCard,
+                            ...(parsed.workCard || {}),
+                            months: (parsed.workCard && parsed.workCard.months) ? parsed.workCard.months : {}
+                        }
+                    };
+                } catch (e) {
+                    console.error('Błąd odczytu stanu:', e);
+                }
+            } else {
+                appState.lessons = JSON.parse(JSON.stringify(DEFAULT_DEMO_LESSONS));
+                appState.duties = JSON.parse(JSON.stringify(DEFAULT_DEMO_DUTIES));
+                const todayDow = new Date().getDay();
+                appState.selectedPlanDay = (todayDow >= 1 && todayDow <= 5) ? todayDow : 1;
+                saveState();
+            }
+
+            if (window.location.hash && window.location.hash.startsWith('#plan=')) {
+                try {
+                    const encoded = decodeURIComponent(window.location.hash.slice(6));
+                    const imported = JSON.parse(decodeURIComponent(escape(atob(encoded))));
+                    if (imported && Array.isArray(imported.lessons)) {
+                        appState.lessons = imported.lessons;
+                        if (Array.isArray(imported.duties)) appState.duties = imported.duties;
+                        if (Array.isArray(imported.substitutions)) appState.substitutions = imported.substitutions;
                         if (imported.workCard) {
                             appState.workCard = { ...appState.workCard, ...imported.workCard };
                         }
                         saveState();
                         history.replaceState(null, '', window.location.pathname + window.location.search);
-                        setTimeout(() => showToast('Odtworzono Twój plan z linku! 🎉'), 500);
-                        return true;
+                        setTimeout(() => showToast('Wczytano plan z udostępnionego linku! 🎉'), 400);
                     }
+                } catch (e) {
+                    console.warn('Nie udało się odczytać planu z linku:', e);
                 }
-            } catch (e) {
-                console.warn('Nie udało się odczytać planu z linku:', e);
-            }
-            return false;
-        }
-
-        function loadState() {
-            const restoredFromLink = tryRestoreFromUrlHash();
-            try {
-                const saved = localStorage.getItem('sosw_teacher_festive_clean_v1');
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    appState = {
-                        ...appState,
-                        ...parsed,
-                        soundSettings: { ...appState.soundSettings, ...(parsed.soundSettings || {}) },
-                        workCard: { ...appState.workCard, ...(parsed.workCard || {}), months: (parsed.workCard && parsed.workCard.months) ? parsed.workCard.months : {} }
-                    };
-                } else if (!restoredFromLink) {
-                    // Czysta wersja startowa dla nowych użytkowników (wszystkie okienka wyzerowane)
-                    appState.lessons = [];
-                    appState.duties = [];
-                    appState.substitutions = [];
-                    appState.customEvents = [];
-                    saveState();
-                }
-            } catch (e) {
-                console.error('Błąd odczytu pamięci:', e);
             }
 
-            const nowDay = new Date().getDay();
-            if (nowDay >= 1 && nowDay <= 5 && !localStorage.getItem('sosw_teacher_festive_clean_v1')) {
-                appState.selectedPlanDay = nowDay;
-            }
-            document.getElementById('voivodeship-select').value = appState.voivodeship || 'lodzkie';
+            const voivSelect = document.getElementById('voivodeship-select');
+            if (voivSelect) voivSelect.value = appState.voivodeship || 'lodzkie';
             syncSoundUI();
-            if (!appState.snowEnabled) {
-                document.getElementById('snow-canvas').style.display = 'none';
-                document.getElementById('snow-toggle-btn').classList.add('opacity-40');
-            }
         }
 
         function saveState() {
-            try {
-                localStorage.setItem('sosw_teacher_festive_clean_v1', JSON.stringify(appState));
-                scheduleCloudAutoPush();
-            } catch (e) {
-                console.error('Błąd zapisu pamięci:', e);
-            }
+            localStorage.setItem('sosw_teacher_festive_clean_v1', JSON.stringify(appState));
+            scheduleCloudAutoPush();
         }
 
-        // ==================== KONTO W CHMURZE (SYNCHRONIZACJA MIĘDZY URZĄDZENIAMI) ====================
-        const CLOUD_API_URL = 'https://kvdb.io/A9xK7mP2qR8vL4nW6tY1zB';
-        let cloudAccount = null; // { login, bucketKey, lastSync }
+        // ==================== KONTO W CHMURZE (NIEZAWODNA SYNCHRONIZACJA CORS) ====================
+        const CLOUD_SYNC_CHANNEL_PREFIX = 'sosw_asystent_sync_v2_';
+        const JSONBLOB_API = 'https://jsonblob.com/api/jsonBlob';
+        let cloudAccount = null; // { login, accountHash, blobId, lastSync }
         let cloudPushTimer = null;
 
         async function deriveAccountKey(login, pin) {
@@ -1349,9 +1330,39 @@
             return hashArray.map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 40);
         }
 
+        // Odczytujemy najnowszy identyfikator zasobu z lekkiego kanału rozgłoszeniowego (bez limitów i z pełnym CORS)
+        async function fetchLatestBlobIdForAccount(accountHash) {
+            const topic = `${CLOUD_SYNC_CHANNEL_PREFIX}${accountHash}`;
+            const res = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=all`, {
+                method: 'GET',
+                cache: 'no-store'
+            });
+            if (!res.ok) return null;
+            const rawText = await res.text();
+            const lines = rawText.trim().split('\n').filter(Boolean);
+            for (let i = lines.length - 1; i >= 0; i--) {
+                try {
+                    const evt = JSON.parse(lines[i]);
+                    if (evt && evt.message) {
+                        const parsed = JSON.parse(evt.message);
+                        if (parsed && parsed.blobId) return parsed.blobId;
+                    }
+                } catch (e) {}
+            }
+            return null;
+        }
+
+        async function publishBlobIdForAccount(accountHash, blobId) {
+            const topic = `${CLOUD_SYNC_CHANNEL_PREFIX}${accountHash}`;
+            await fetch(`https://ntfy.sh/${topic}`, {
+                method: 'POST',
+                body: JSON.stringify({ blobId, updatedAt: Date.now() })
+            });
+        }
+
         function loadCloudAccountSession() {
             try {
-                const raw = localStorage.getItem('sosw_cloud_session_v1');
+                const raw = localStorage.getItem('sosw_cloud_session_v2');
                 if (raw) {
                     cloudAccount = JSON.parse(raw);
                 }
@@ -1369,15 +1380,19 @@
             const loggedInView = document.getElementById('account-logged-in-view');
 
             if (cloudAccount && cloudAccount.login) {
-                btn.className = 'px-2.5 py-2 rounded-xl bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 hover:bg-emerald-500/35 transition flex items-center gap-1.5 text-xs font-bold';
+                btn.className = 'px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 hover:bg-emerald-500/35 transition flex items-center gap-1 text-[11px] sm:text-xs font-bold shrink-0';
                 icon.textContent = '☁️';
                 label.textContent = cloudAccount.login;
                 if (loggedOutView) loggedOutView.classList.add('hidden');
                 if (loggedInView) loggedInView.classList.remove('hidden');
                 const userEl = document.getElementById('account-active-username');
                 if (userEl) userEl.textContent = cloudAccount.login;
+                const syncEl = document.getElementById('account-last-sync');
+                if (syncEl && cloudAccount.lastSync) {
+                    syncEl.textContent = `Zsynchronizowano o ${cloudAccount.lastSync} ✓`;
+                }
             } else {
-                btn.className = 'px-2.5 py-2 rounded-xl bg-rose-500/20 border border-rose-400/35 text-rose-200 hover:bg-rose-500/30 transition flex items-center gap-1.5 text-xs font-bold';
+                btn.className = 'px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-rose-500/20 border border-rose-400/35 text-rose-200 hover:bg-rose-500/30 transition flex items-center gap-1 text-[11px] sm:text-xs font-bold shrink-0';
                 icon.textContent = '👤';
                 label.textContent = 'Konto';
                 if (loggedOutView) loggedOutView.classList.remove('hidden');
@@ -1415,22 +1430,47 @@
 
             setAuthStatus('Tworzenie konta w chmurze...');
             try {
-                const bucketKey = await deriveAccountKey(login, pin);
-                // Sprawdzamy, czy konto z dokładnie takim loginem i PIN-em już istnieje
-                const checkRes = await fetch(`${CLOUD_API_URL}/${bucketKey}`, { method: 'GET' });
-                if (checkRes.ok) {
-                    setAuthStatus('Takie konto już istnieje! Kliknij „Zaloguj się”, aby pobrać dane.', true);
+                const accountHash = await deriveAccountKey(login, pin);
+                const existingBlobId = await fetchLatestBlobIdForAccount(accountHash);
+                if (existingBlobId) {
+                    setAuthStatus('Takie konto już istnieje! Kliknij „Zaloguj się”, aby pobrać swoje dane.', true);
                     return;
                 }
 
-                cloudAccount = { login, bucketKey, lastSync: new Date().toLocaleTimeString('pl-PL') };
-                localStorage.setItem('sosw_cloud_session_v1', JSON.stringify(cloudAccount));
-                await syncCloudPush(false);
+                // Tworzymy nowy magazyn danych w chmurze
+                const createRes = await fetch(JSONBLOB_API, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ ...appState, _updatedAt: Date.now() })
+                });
+
+                if (!createRes.ok) {
+                    throw new Error('Błąd tworzenia magazynu');
+                }
+
+                const locationHeader = createRes.headers.get('Location') || createRes.headers.get('X-jsonblob');
+                const blobId = locationHeader ? locationHeader.split('/').pop() : null;
+                if (!blobId) {
+                    throw new Error('Brak identyfikatora konta');
+                }
+
+                await publishBlobIdForAccount(accountHash, blobId);
+
+                cloudAccount = {
+                    login,
+                    accountHash,
+                    blobId,
+                    lastSync: new Date().toLocaleTimeString('pl-PL')
+                };
+                localStorage.setItem('sosw_cloud_session_v2', JSON.stringify(cloudAccount));
                 updateAccountHeaderUI();
                 closeModal('install-modal');
-                showToast(`Utworzono konto "${login}" i zapisano dane w chmurze! ☁️`);
+                showToast(`Utworzono konto "${login}" i wysłano dane w chmurę! ☁️`);
             } catch (e) {
-                setAuthStatus('Błąd połączenia z internetem. Spróbuj za chwilę.', true);
+                setAuthStatus('Błąd połączenia z chmurą. Sprawdź internet i spróbuj ponownie.', true);
             }
         }
 
@@ -1443,23 +1483,38 @@
                 return;
             }
 
-            setAuthStatus('Logowanie i pobieranie danych...');
+            setAuthStatus('Szukanie konta i pobieranie danych...');
             try {
-                const bucketKey = await deriveAccountKey(login, pin);
-                const res = await fetch(`${CLOUD_API_URL}/${bucketKey}`, { method: 'GET' });
-                if (!res.ok) {
+                const accountHash = await deriveAccountKey(login, pin);
+                const blobId = await fetchLatestBlobIdForAccount(accountHash);
+                if (!blobId) {
                     setAuthStatus('Nie znaleziono konta dla podanego loginu i PIN-u. Sprawdź pisownię lub kliknij „Załóż konto”.', true);
                     return;
                 }
 
+                const res = await fetch(`${JSONBLOB_API}/${blobId}`, {
+                    method: 'GET',
+                    headers: { 'Accept': 'application/json' },
+                    cache: 'no-store'
+                });
+                if (!res.ok) {
+                    setAuthStatus('Nie udało się odczytać danych z konta. Spróbuj za chwilę.', true);
+                    return;
+                }
+
                 const remoteData = await res.json();
-                cloudAccount = { login, bucketKey, lastSync: new Date().toLocaleTimeString('pl-PL') };
-                localStorage.setItem('sosw_cloud_session_v1', JSON.stringify(cloudAccount));
+                cloudAccount = {
+                    login,
+                    accountHash,
+                    blobId,
+                    lastSync: new Date().toLocaleTimeString('pl-PL')
+                };
+                localStorage.setItem('sosw_cloud_session_v2', JSON.stringify(cloudAccount));
 
                 applyRemoteDataToApp(remoteData);
                 updateAccountHeaderUI();
                 closeModal('install-modal');
-                showToast(`Zalogowano jako "${login}"! Dane zsynchronizowane ☁️`);
+                showToast(`Zalogowano jako "${login}"! Wczytano Twój plan i kartę ☁️`);
             } catch (e) {
                 setAuthStatus('Błąd połączenia z chmurą. Sprawdź internet.', true);
             }
@@ -1487,28 +1542,31 @@
         }
 
         function scheduleCloudAutoPush() {
-            if (!cloudAccount || !cloudAccount.bucketKey) return;
+            if (!cloudAccount || !cloudAccount.blobId) return;
             clearTimeout(cloudPushTimer);
             cloudPushTimer = setTimeout(() => {
                 syncCloudPush(false);
-            }, 1200);
+            }, 900);
         }
 
         async function syncCloudPush(showNotification = false) {
-            if (!cloudAccount || !cloudAccount.bucketKey) return;
+            if (!cloudAccount || !cloudAccount.blobId) return;
             try {
                 const payload = {
                     ...appState,
                     _updatedAt: Date.now()
                 };
-                const res = await fetch(`${CLOUD_API_URL}/${cloudAccount.bucketKey}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                const res = await fetch(`${JSONBLOB_API}/${cloudAccount.blobId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
                     body: JSON.stringify(payload)
                 });
                 if (res.ok) {
                     cloudAccount.lastSync = new Date().toLocaleTimeString('pl-PL');
-                    localStorage.setItem('sosw_cloud_session_v1', JSON.stringify(cloudAccount));
+                    localStorage.setItem('sosw_cloud_session_v2', JSON.stringify(cloudAccount));
                     const syncEl = document.getElementById('account-last-sync');
                     if (syncEl) syncEl.textContent = `Zsynchronizowano o ${cloudAccount.lastSync} ✓`;
                     if (showNotification) showToast('Wysłano najnowsze zmiany do chmury ☁️');
@@ -1519,14 +1577,23 @@
         }
 
         async function syncCloudPull(showNotification = false) {
-            if (!cloudAccount || !cloudAccount.bucketKey) return;
+            if (!cloudAccount || !cloudAccount.accountHash) return;
             try {
-                const res = await fetch(`${CLOUD_API_URL}/${cloudAccount.bucketKey}`, { method: 'GET' });
+                const latestBlobId = await fetchLatestBlobIdForAccount(cloudAccount.accountHash);
+                const targetBlobId = latestBlobId || cloudAccount.blobId;
+                if (!targetBlobId) return;
+
+                const res = await fetch(`${JSONBLOB_API}/${targetBlobId}`, {
+                    method: 'GET',
+                    headers: { 'Accept': 'application/json' },
+                    cache: 'no-store'
+                });
                 if (res.ok) {
                     const remoteData = await res.json();
+                    cloudAccount.blobId = targetBlobId;
                     applyRemoteDataToApp(remoteData);
                     cloudAccount.lastSync = new Date().toLocaleTimeString('pl-PL');
-                    localStorage.setItem('sosw_cloud_session_v1', JSON.stringify(cloudAccount));
+                    localStorage.setItem('sosw_cloud_session_v2', JSON.stringify(cloudAccount));
                     const syncEl = document.getElementById('account-last-sync');
                     if (syncEl) syncEl.textContent = `Pobrano z chmury o ${cloudAccount.lastSync} ✓`;
                     if (showNotification) showToast('Pobrano najnowsze dane z konta 🔄');
@@ -1538,7 +1605,7 @@
 
         function cloudLogout() {
             cloudAccount = null;
-            localStorage.removeItem('sosw_cloud_session_v1');
+            localStorage.removeItem('sosw_cloud_session_v2');
             updateAccountHeaderUI();
             showToast('Wylogowano z konta na tym urządzeniu');
         }
@@ -3295,9 +3362,15 @@
             setupPWAFeatures();
             loadState();
             loadCloudAccountSession();
-            if (cloudAccount && cloudAccount.bucketKey) {
+            if (cloudAccount && cloudAccount.accountHash) {
                 syncCloudPull(false);
             }
+            // Automatycznie pobieramy świeże dane, gdy wracasz do aplikacji na telefonie
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && cloudAccount && cloudAccount.accountHash) {
+                    syncCloudPull(false);
+                }
+            });
             selectPlanDay(appState.selectedPlanDay);
             selectDutyFilter('all');
             renderSubstitutionsList();
