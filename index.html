@@ -171,10 +171,10 @@
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" id="live-dot"></span>
                     <span id="sim-btn-label">Na żywo</span>
                 </button>
-                <!-- Przycisk Kopii Zapasowej i Zapisu na Telefonie -->
-                <button onclick="openModal('install-modal')" class="px-2.5 py-2 rounded-xl bg-rose-500/20 border border-rose-400/35 text-rose-200 hover:bg-rose-500/30 transition flex items-center gap-1 text-xs font-bold" title="Zapisz aplikację i kopię planu">
-                    <span>💾</span>
-                    <span class="hidden sm:inline">Kopia</span>
+                <!-- Przycisk Konta i Synchronizacji w Chmurze -->
+                <button onclick="openAccountModal()" id="account-header-btn" class="px-2.5 py-2 rounded-xl bg-rose-500/20 border border-rose-400/35 text-rose-200 hover:bg-rose-500/30 transition flex items-center gap-1.5 text-xs font-bold" title="Konto i synchronizacja między urządzeniami">
+                    <span id="account-header-icon">👤</span>
+                    <span id="account-header-label" class="max-w-[76px] truncate">Konto</span>
                 </button>
             </div>
         </div>
@@ -719,84 +719,169 @@
         </div>
     </nav>
 
-    <!-- ==================== MODAL: DODAJ / EDYTUJ ZAJĘCIA (Z WŁASNYMI GODZINAMI) ==================== -->
-    <div id="lesson-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="frost-card-gold w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+    <!-- ==================== MODAL: KONTO UŻYTKOWNIKA I SYNCHRONIZACJA W CHMURZE ==================== -->
+    <div id="install-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="frost-card-gold w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-amber-400/20 pb-3">
                 <div>
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">Wpisz własne godziny</span>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">Synchronizacja między urządzeniami</span>
+                    <h3 class="text-base font-extrabold text-white mt-0.5 flex items-center gap-2">👤 Konto Nauczyciela</h3>
+                </div>
+                <button onclick="closeModal('install-modal')" class="p-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-white">✕</button>
+            </div>
+
+            <!-- Panel: Gdy użytkownik NIE jest zalogowany -->
+            <div id="account-logged-out-view" class="space-y-3">
+                <div class="p-3 rounded-2xl bg-sky-950/50 border border-sky-400/30 text-xs text-sky-100 leading-relaxed">
+                    Zaloguj się lub utwórz darmowe konto (<strong>Login + PIN</strong>), aby mieć <strong>ten sam plan, dyżury i kartę pracy</strong> jednocześnie na telefonie i komputerze.
+                </div>
+
+                <div class="space-y-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-200 mb-1">Twój login (np. imię.nazwisko lub nick)</label>
+                        <input type="text" id="auth-login-input" placeholder="np. anna.kowalska" autocomplete="username" class="w-full bg-slate-950/90 border border-amber-400/35 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-200 mb-1">PIN / Hasło (min. 4 znaki)</label>
+                        <input type="password" id="auth-pin-input" placeholder="np. 1234" autocomplete="current-password" class="w-full bg-slate-950/90 border border-amber-400/35 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <button type="button" onclick="cloudLogin()" id="auth-login-btn" class="py-3 px-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 text-xs font-extrabold hover:brightness-110 transition shadow-lg">
+                        🔓 Zaloguj się
+                    </button>
+                    <button type="button" onclick="cloudRegister()" id="auth-register-btn" class="py-3 px-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-xs font-extrabold hover:brightness-110 transition shadow-lg">
+                        ✨ Załóż konto
+                    </button>
+                </div>
+                <p id="auth-status-msg" class="text-center text-xs font-semibold text-amber-200 hidden"></p>
+            </div>
+
+            <!-- Panel: Gdy użytkownik JEST zalogowany -->
+            <div id="account-logged-in-view" class="hidden space-y-3">
+                <div class="p-4 rounded-2xl bg-emerald-950/65 border border-emerald-400/40 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Aktywne konto w chmurze</div>
+                        <div id="account-active-username" class="text-base font-extrabold text-white mt-0.5">anna.kowalska</div>
+                        <div id="account-last-sync" class="text-[11px] text-emerald-200/80 mt-0.5">Zsynchronizowano przed chwilą ✓</div>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-500/25 border border-emerald-300/40 flex items-center justify-center text-xl">
+                        ☁️
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="syncCloudPull(true)" class="py-2.5 px-3 rounded-xl bg-sky-500/20 border border-sky-400/35 text-sky-200 text-xs font-bold hover:bg-sky-500/30 transition">
+                        🔄 Pobierz z chmury
+                    </button>
+                    <button type="button" onclick="syncCloudPush(true)" class="py-2.5 px-3 rounded-xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 text-xs font-bold hover:bg-emerald-500/30 transition">
+                        ☁️ Wyślij teraz
+                    </button>
+                </div>
+
+                <button type="button" onclick="cloudLogout()" class="w-full py-2.5 px-3 rounded-xl bg-rose-500/20 border border-rose-400/35 text-rose-200 text-xs font-bold hover:bg-rose-500/30 transition">
+                    🚪 Wyloguj z tego urządzenia
+                </button>
+            </div>
+
+            <!-- Dodatkowe opcje: Ikona na telefonie i zapasowy plik -->
+            <div class="pt-2 border-t border-white/10 space-y-2.5 text-xs text-slate-200">
+                <div class="p-3 rounded-2xl bg-slate-900/75 border border-white/10">
+                    <div class="font-bold text-amber-200 mb-0.5">📲 Dodaj ikonę na ekran telefonu</div>
+                    <p class="text-[11px] text-slate-300">Kliknij menu przeglądarki (<strong>⋮</strong> w Chrome lub <strong>Udostępnij</strong> w Safari) → <strong>„Dodaj do ekranu głównego”</strong>.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="exportBackupJSON()" class="py-2 px-2 rounded-xl bg-slate-900/90 text-slate-200 text-[11px] font-bold hover:bg-slate-800 border border-white/15">
+                        💾 Pobierz kopię (.JSON)
+                    </button>
+                    <label class="py-2 px-2 rounded-xl bg-slate-900/90 text-slate-200 text-[11px] font-bold hover:bg-slate-800 border border-white/15 text-center cursor-pointer">
+                        📂 Wczytaj kopię
+                        <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                    </label>
+                </div>
+                <div class="text-center pt-1">
+                    <button onclick="downloadStandaloneHTML()" class="text-[11px] text-slate-400 hover:text-slate-200 underline">
+                        Dla autora: pobierz plik strony (index.html)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: DODAJ / EDYTUJ ZAJĘCIA (WŁASNE GODZINY) ==================== -->
+    <div id="lesson-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="frost-card-gold w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-amber-400/20 pb-3">
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">Twój indywidualny plan</span>
                     <h3 id="lesson-modal-title" class="text-base font-extrabold text-white mt-0.5">Dodaj zajęcia</h3>
                 </div>
                 <button onclick="closeModal('lesson-modal')" class="p-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-white">✕</button>
             </div>
 
             <div class="space-y-3">
-                <!-- Dzień tygodnia -->
-                <div>
-                    <label class="block text-xs font-semibold text-slate-200 mb-1">Dzień tygodnia</label>
-                    <select id="lesson-day-select" class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none">
-                        <option value="1">Poniedziałek</option>
-                        <option value="2">Wtorek</option>
-                        <option value="3">Środa</option>
-                        <option value="4">Czwartek</option>
-                        <option value="5">Piątek</option>
-                    </select>
-                </div>
-
-                <!-- Typ zajęć -->
-                <div>
-                    <label class="block text-xs font-semibold text-slate-200 mb-1">Rodzaj zajęć</label>
-                    <div class="grid grid-cols-3 gap-2">
-                        <button type="button" onclick="setLessonCategory('lesson')" id="cat-btn-lesson" class="cat-btn py-2 rounded-xl text-xs font-bold border transition">🎄 Lekcja</button>
-                        <button type="button" onclick="setLessonCategory('rewalidacja')" id="cat-btn-rewalidacja" class="cat-btn py-2 rounded-xl text-xs font-bold border transition">🎁 Rewalidacja</button>
-                        <button type="button" onclick="setLessonCategory('swietlica')" id="cat-btn-swietlica" class="cat-btn py-2 rounded-xl text-xs font-bold border transition">❄️ Świetlica</button>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-200 mb-1">Dzień tygodnia</label>
+                        <select id="lesson-day-select" class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none">
+                            <option value="1">Poniedziałek</option>
+                            <option value="2">Wtorek</option>
+                            <option value="3">Środa</option>
+                            <option value="4">Czwartek</option>
+                            <option value="5">Piątek</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-200 mb-1">Rodzaj zajęć</label>
+                        <div class="grid grid-cols-3 gap-1">
+                            <button type="button" onclick="setLessonCategory('lesson')" id="cat-btn-lesson" class="cat-btn py-2 rounded-xl text-xs font-extrabold border transition">Lekcja</button>
+                            <button type="button" onclick="setLessonCategory('rewalidacja')" id="cat-btn-rewalidacja" class="cat-btn py-2 rounded-xl text-xs font-bold border transition">Rewal.</button>
+                            <button type="button" onclick="setLessonCategory('swietlica')" id="cat-btn-swietlica" class="cat-btn py-2 rounded-xl text-xs font-bold border transition">Świetl.</button>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Własne godziny Od - Do + Szybki wybór -->
                 <div>
                     <div class="flex items-center justify-between mb-1">
                         <label class="text-xs font-semibold text-slate-200">Godziny (Od – Do)</label>
-                        <span class="text-[11px] text-amber-300">Wpisz ręcznie lub wybierz poniżej</span>
+                        <span class="text-[11px] text-emerald-300">Szybki wybór dzwonków SOSW:</span>
                     </div>
                     <div class="grid grid-cols-2 gap-2.5">
-                        <input type="time" id="lesson-start-input" value="08:00" class="w-full bg-slate-950/90 border border-amber-400/35 rounded-xl px-3 py-2.5 text-sm font-mono text-white focus:border-amber-400 focus:outline-none">
-                        <input type="time" id="lesson-end-input" value="08:45" class="w-full bg-slate-950/90 border border-amber-400/35 rounded-xl px-3 py-2.5 text-sm font-mono text-white focus:border-amber-400 focus:outline-none">
+                        <input type="time" id="lesson-start-input" value="08:00" class="w-full bg-slate-950/90 border border-emerald-400/35 rounded-xl px-3 py-2.5 text-sm font-mono text-white focus:border-amber-400 focus:outline-none">
+                        <input type="time" id="lesson-end-input" value="08:45" class="w-full bg-slate-950/90 border border-emerald-400/35 rounded-xl px-3 py-2.5 text-sm font-mono text-white focus:border-amber-400 focus:outline-none">
                     </div>
-    <!-- ==================== MODAL: INSTALACJA NA TELEFONIE I KOPIA PLANU ==================== -->
-    <div id="install-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="frost-card-gold w-full max-w-md rounded-3xl p-5 space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-white flex items-center gap-2">📲 Zapisz aplikację i swój plan</h3>
-                <button onclick="closeModal('install-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
-            </div>
-            <div class="space-y-3 text-xs text-slate-200 leading-relaxed">
-                <div class="p-3.5 rounded-2xl bg-emerald-950/60 border border-emerald-400/30">
-                    <div class="font-bold text-emerald-300 mb-1">1. Dodaj ikonę na ekran telefonu</div>
-                    <p>Kliknij menu przeglądarki (<strong>⋮</strong> w Chrome lub <strong>Udostępnij</strong> w Safari) i wybierz <strong>„Dodaj do ekranu głównego”</strong>. Aplikacja pojawi się jak zwykła ikonka na pulpicie.</p>
+                    <div id="lesson-quick-presets" class="flex gap-1.5 overflow-x-auto pt-2 pb-1"></div>
                 </div>
-                <div class="p-3.5 rounded-2xl bg-amber-950/50 border border-amber-400/30 space-y-2.5">
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-200 mb-1">Nazwa zajęć / Przedmiot</label>
+                    <input type="text" id="lesson-subject-input" placeholder="np. Matematyka, Rewalidacja, Świetlica" class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
                     <div>
-                        <div class="font-bold text-amber-300 mb-0.5">2. Zabezpiecz swój plan przed usunięciem</div>
-                        <p class="text-slate-300">Wyślij sobie gotowy link z wpisanym planem (np. na Messenger lub SMS) albo zapisz plik z kopią w telefonie:</p>
+                        <label class="block text-xs font-semibold text-slate-200 mb-1">Klasa / Uczeń</label>
+                        <input type="text" id="lesson-class-input" placeholder="np. kl. 7a" class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none">
                     </div>
-                    <button onclick="copyShareablePlanLink()" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-xs font-extrabold hover:brightness-110 transition shadow-md">
-                        🔗 Skopiuj link z moim planem
-                    </button>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button onclick="exportBackupJSON()" class="py-2.5 px-2 rounded-xl bg-slate-900/90 text-amber-200 text-xs font-bold hover:bg-slate-800 border border-amber-400/30">
-                            💾 Zapisz kopię w tel.
-                        </button>
-                        <label class="py-2.5 px-2 rounded-xl bg-slate-900/90 text-emerald-200 text-xs font-bold hover:bg-slate-800 border border-emerald-400/30 text-center cursor-pointer">
-                            📂 Wczytaj kopię
-                            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
-                        </label>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-200 mb-1">Sala / Gabinet</label>
+                        <input type="text" id="lesson-room-input" placeholder="np. s. 14" class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none">
                     </div>
                 </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-200 mb-1">Notatka (opcjonalnie)</label>
+                    <input type="text" id="lesson-note-input" placeholder="np. Temat lub ważna uwaga" class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none">
+                </div>
             </div>
-            <div class="pt-1 text-center">
-                <button onclick="downloadStandaloneHTML()" class="text-[11px] text-slate-400 hover:text-slate-200 underline">
-                    Pobierz plik strony (index.html) do publikacji
+
+            <div class="flex gap-2.5 pt-2">
+                <button id="delete-lesson-btn" onclick="deleteCurrentLesson()" class="hidden px-4 py-3 rounded-2xl bg-rose-500/20 text-rose-200 border border-rose-500/40 text-xs font-bold hover:bg-rose-500/30 transition">
+                    Usuń
+                </button>
+                <button onclick="saveLesson()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 text-sm font-extrabold hover:brightness-110 transition shadow-lg">
+                    Zapisz zajęcia
                 </button>
             </div>
         </div>
@@ -1049,50 +1134,13 @@
                 <h3 class="text-base font-extrabold text-white">Zarządzanie danymi</h3>
                 <button onclick="closeModal('clear-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
             </div>
-            <p class="text-xs text-slate-300">Możesz wyczyścić przykładowe wpisy, aby zacząć od zupełnie pustej karty.</p>
+            <p class="text-xs text-slate-300">Możesz wyczyścić swoje wpisy, aby zacząć od zupełnie pustej karty.</p>
             <div class="space-y-2">
                 <button onclick="clearAllLessonsAndDuties()" class="w-full py-2.5 rounded-xl bg-rose-500/25 border border-rose-500/40 text-rose-200 text-xs font-bold hover:bg-rose-500/35">
                     🗑️ Wyczyść wszystkie zajęcia i dyżury
                 </button>
                 <button onclick="restoreDemoData()" class="w-full py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 text-xs font-bold hover:bg-emerald-500/30">
-                    ✨ Przywróć przykładowe dane startowe
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== MODAL: INSTALACJA NA TELEFONIE ==================== -->
-    <div id="install-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="frost-card-gold w-full max-w-md rounded-3xl p-5 space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-white flex items-center gap-2">🎄 Asystent na Twoim telefonie</h3>
-                <button onclick="closeModal('install-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
-            </div>
-            <div class="space-y-3 text-xs text-slate-200 leading-relaxed">
-                <div class="p-3 rounded-2xl bg-emerald-950/60 border border-emerald-400/30">
-                    <div class="font-bold text-emerald-300 mb-1">1. Wrzuć na GitHub Pages lub Netlify</div>
-                    <p>Pobierz plik przyciskiem poniżej i opublikuj go na GitHub Pages. Otwórz link w telefonie i wybierz <strong>„Dodaj do ekranu głównego”</strong> — zyskasz ikonę na pulpicie i pełny ekran.</p>
-                </div>
-                <div class="p-3 rounded-2xl bg-amber-950/50 border border-amber-400/30">
-                    <div class="font-bold text-amber-300 mb-1">2. Kopia zapasowa Twoich wpisów</div>
-                    <p>Wszystkie zajęcia, dyżury i zastępstwa zapisują się w pamięci telefonu. Zrób kopię, aby nie stracić danych przy czyszczeniu przeglądarki lub zmianie telefonu:</p>
-                </div>
-            </div>
-            <div class="space-y-2">
-                <button onclick="copyShareablePlanLink()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-xs font-extrabold hover:brightness-110 transition">
-                    🔗 Skopiuj link z moim planem (wyślij sobie np. na Messenger)
-                </button>
-                <div class="grid grid-cols-2 gap-2">
-                    <button onclick="exportBackupJSON()" class="py-2.5 rounded-xl bg-slate-800 text-amber-200 text-xs font-bold hover:bg-slate-700 border border-amber-400/30">
-                        ⬇️ Zapisz plik (.JSON)
-                    </button>
-                    <label class="py-2.5 rounded-xl bg-slate-800 text-emerald-200 text-xs font-bold hover:bg-slate-700 border border-emerald-400/30 text-center cursor-pointer">
-                        ⬆️ Wczytaj plik (.JSON)
-                        <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
-                    </label>
-                </div>
-                <button onclick="downloadStandaloneHTML()" class="w-full py-2 rounded-xl bg-emerald-500/15 text-emerald-300 text-[11px] font-bold hover:bg-emerald-500/25 border border-emerald-400/25">
-                    Pobierz czysty plik aplikacji (index.html)
+                    ✨ Wypełnij przykładowym planem
                 </button>
             </div>
         </div>
@@ -1267,9 +1315,217 @@
         function saveState() {
             try {
                 localStorage.setItem('sosw_teacher_festive_clean_v1', JSON.stringify(appState));
+                scheduleCloudAutoPush();
             } catch (e) {
                 console.error('Błąd zapisu pamięci:', e);
             }
+        }
+
+        // ==================== KONTO W CHMURZE (SYNCHRONIZACJA MIĘDZY URZĄDZENIAMI) ====================
+        const CLOUD_API_URL = 'https://kvdb.io/A9xK7mP2qR8vL4nW6tY1zB';
+        let cloudAccount = null; // { login, bucketKey, lastSync }
+        let cloudPushTimer = null;
+
+        async function deriveAccountKey(login, pin) {
+            const normalized = `${login.trim().toLowerCase()}::sosw_salt_2026::${pin.trim()}`;
+            const msgBuffer = new TextEncoder().encode(normalized);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 40);
+        }
+
+        function loadCloudAccountSession() {
+            try {
+                const raw = localStorage.getItem('sosw_cloud_session_v1');
+                if (raw) {
+                    cloudAccount = JSON.parse(raw);
+                }
+            } catch (e) {
+                cloudAccount = null;
+            }
+            updateAccountHeaderUI();
+        }
+
+        function updateAccountHeaderUI() {
+            const btn = document.getElementById('account-header-btn');
+            const icon = document.getElementById('account-header-icon');
+            const label = document.getElementById('account-header-label');
+            const loggedOutView = document.getElementById('account-logged-out-view');
+            const loggedInView = document.getElementById('account-logged-in-view');
+
+            if (cloudAccount && cloudAccount.login) {
+                btn.className = 'px-2.5 py-2 rounded-xl bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 hover:bg-emerald-500/35 transition flex items-center gap-1.5 text-xs font-bold';
+                icon.textContent = '☁️';
+                label.textContent = cloudAccount.login;
+                if (loggedOutView) loggedOutView.classList.add('hidden');
+                if (loggedInView) loggedInView.classList.remove('hidden');
+                const userEl = document.getElementById('account-active-username');
+                if (userEl) userEl.textContent = cloudAccount.login;
+            } else {
+                btn.className = 'px-2.5 py-2 rounded-xl bg-rose-500/20 border border-rose-400/35 text-rose-200 hover:bg-rose-500/30 transition flex items-center gap-1.5 text-xs font-bold';
+                icon.textContent = '👤';
+                label.textContent = 'Konto';
+                if (loggedOutView) loggedOutView.classList.remove('hidden');
+                if (loggedInView) loggedInView.classList.add('hidden');
+            }
+        }
+
+        function openAccountModal() {
+            updateAccountHeaderUI();
+            const statusMsg = document.getElementById('auth-status-msg');
+            if (statusMsg) statusMsg.classList.add('hidden');
+            openModal('install-modal');
+        }
+
+        function setAuthStatus(text, isError = false) {
+            const el = document.getElementById('auth-status-msg');
+            if (!el) return;
+            el.textContent = text;
+            el.className = `text-center text-xs font-bold ${isError ? 'text-rose-300' : 'text-emerald-300'}`;
+            el.classList.remove('hidden');
+        }
+
+        async function cloudRegister() {
+            const login = document.getElementById('auth-login-input').value.trim();
+            const pin = document.getElementById('auth-pin-input').value.trim();
+
+            if (login.length < 3) {
+                setAuthStatus('Login musi mieć minimum 3 znaki!', true);
+                return;
+            }
+            if (pin.length < 4) {
+                setAuthStatus('PIN / Hasło musi mieć minimum 4 znaki!', true);
+                return;
+            }
+
+            setAuthStatus('Tworzenie konta w chmurze...');
+            try {
+                const bucketKey = await deriveAccountKey(login, pin);
+                // Sprawdzamy, czy konto z dokładnie takim loginem i PIN-em już istnieje
+                const checkRes = await fetch(`${CLOUD_API_URL}/${bucketKey}`, { method: 'GET' });
+                if (checkRes.ok) {
+                    setAuthStatus('Takie konto już istnieje! Kliknij „Zaloguj się”, aby pobrać dane.', true);
+                    return;
+                }
+
+                cloudAccount = { login, bucketKey, lastSync: new Date().toLocaleTimeString('pl-PL') };
+                localStorage.setItem('sosw_cloud_session_v1', JSON.stringify(cloudAccount));
+                await syncCloudPush(false);
+                updateAccountHeaderUI();
+                closeModal('install-modal');
+                showToast(`Utworzono konto "${login}" i zapisano dane w chmurze! ☁️`);
+            } catch (e) {
+                setAuthStatus('Błąd połączenia z internetem. Spróbuj za chwilę.', true);
+            }
+        }
+
+        async function cloudLogin() {
+            const login = document.getElementById('auth-login-input').value.trim();
+            const pin = document.getElementById('auth-pin-input').value.trim();
+
+            if (!login || !pin) {
+                setAuthStatus('Wpisz swój login oraz PIN / hasło!', true);
+                return;
+            }
+
+            setAuthStatus('Logowanie i pobieranie danych...');
+            try {
+                const bucketKey = await deriveAccountKey(login, pin);
+                const res = await fetch(`${CLOUD_API_URL}/${bucketKey}`, { method: 'GET' });
+                if (!res.ok) {
+                    setAuthStatus('Nie znaleziono konta dla podanego loginu i PIN-u. Sprawdź pisownię lub kliknij „Załóż konto”.', true);
+                    return;
+                }
+
+                const remoteData = await res.json();
+                cloudAccount = { login, bucketKey, lastSync: new Date().toLocaleTimeString('pl-PL') };
+                localStorage.setItem('sosw_cloud_session_v1', JSON.stringify(cloudAccount));
+
+                applyRemoteDataToApp(remoteData);
+                updateAccountHeaderUI();
+                closeModal('install-modal');
+                showToast(`Zalogowano jako "${login}"! Dane zsynchronizowane ☁️`);
+            } catch (e) {
+                setAuthStatus('Błąd połączenia z chmurą. Sprawdź internet.', true);
+            }
+        }
+
+        function applyRemoteDataToApp(remoteData) {
+            if (!remoteData || typeof remoteData !== 'object') return;
+            appState = {
+                ...appState,
+                ...remoteData,
+                soundSettings: { ...appState.soundSettings, ...(remoteData.soundSettings || {}) },
+                workCard: {
+                    ...appState.workCard,
+                    ...(remoteData.workCard || {}),
+                    months: (remoteData.workCard && remoteData.workCard.months) ? remoteData.workCard.months : {}
+                }
+            };
+            localStorage.setItem('sosw_teacher_festive_clean_v1', JSON.stringify(appState));
+            selectPlanDay(appState.selectedPlanDay || 1);
+            selectDutyFilter('all');
+            renderSubstitutionsList();
+            renderCalendarEvents();
+            renderWorkCard();
+            updateLiveDashboard();
+        }
+
+        function scheduleCloudAutoPush() {
+            if (!cloudAccount || !cloudAccount.bucketKey) return;
+            clearTimeout(cloudPushTimer);
+            cloudPushTimer = setTimeout(() => {
+                syncCloudPush(false);
+            }, 1200);
+        }
+
+        async function syncCloudPush(showNotification = false) {
+            if (!cloudAccount || !cloudAccount.bucketKey) return;
+            try {
+                const payload = {
+                    ...appState,
+                    _updatedAt: Date.now()
+                };
+                const res = await fetch(`${CLOUD_API_URL}/${cloudAccount.bucketKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    cloudAccount.lastSync = new Date().toLocaleTimeString('pl-PL');
+                    localStorage.setItem('sosw_cloud_session_v1', JSON.stringify(cloudAccount));
+                    const syncEl = document.getElementById('account-last-sync');
+                    if (syncEl) syncEl.textContent = `Zsynchronizowano o ${cloudAccount.lastSync} ✓`;
+                    if (showNotification) showToast('Wysłano najnowsze zmiany do chmury ☁️');
+                }
+            } catch (e) {
+                if (showNotification) showToast('Brak połączenia z internetem — zapisano lokalnie');
+            }
+        }
+
+        async function syncCloudPull(showNotification = false) {
+            if (!cloudAccount || !cloudAccount.bucketKey) return;
+            try {
+                const res = await fetch(`${CLOUD_API_URL}/${cloudAccount.bucketKey}`, { method: 'GET' });
+                if (res.ok) {
+                    const remoteData = await res.json();
+                    applyRemoteDataToApp(remoteData);
+                    cloudAccount.lastSync = new Date().toLocaleTimeString('pl-PL');
+                    localStorage.setItem('sosw_cloud_session_v1', JSON.stringify(cloudAccount));
+                    const syncEl = document.getElementById('account-last-sync');
+                    if (syncEl) syncEl.textContent = `Pobrano z chmury o ${cloudAccount.lastSync} ✓`;
+                    if (showNotification) showToast('Pobrano najnowsze dane z konta 🔄');
+                }
+            } catch (e) {
+                if (showNotification) showToast('Nie udało się połączyć z chmurą');
+            }
+        }
+
+        function cloudLogout() {
+            cloudAccount = null;
+            localStorage.removeItem('sosw_cloud_session_v1');
+            updateAccountHeaderUI();
+            showToast('Wylogowano z konta na tym urządzeniu');
         }
 
         function showToast(msg) {
@@ -2390,10 +2646,15 @@
         }
 
         function copyShareablePlanLink() {
+            shareOrCopyPlanLink();
+        }
+
+        async function shareOrCopyPlanLink() {
             try {
                 const payload = {
                     lessons: appState.lessons,
                     duties: appState.duties,
+                    substitutions: appState.substitutions,
                     workCard: {
                         etat: appState.workCard.etat,
                         overtimeCap: appState.workCard.overtimeCap,
@@ -2404,6 +2665,7 @@
                 const baseUrl = window.location.href.split('#')[0];
                 const fullLink = `${baseUrl}#plan=${encodeURIComponent(encoded)}`;
 
+                // Najpierw kopiujemy do schowka jako zabezpieczenie
                 const tempInput = document.createElement('textarea');
                 tempInput.value = fullLink;
                 document.body.appendChild(tempInput);
@@ -2412,9 +2674,24 @@
                 document.body.removeChild(tempInput);
 
                 closeModal('install-modal');
-                showToast('Skopiowano link z Twoim planem! Wyślij go sobie w wiadomości 🔗');
+
+                // Jeśli urządzenie obsługuje systemowe okno "Udostępnij" (np. telefon -> Messenger/WhatsApp/SMS)
+                if (navigator.share) {
+                    try {
+                        await navigator.share({
+                            title: 'Mój plan — Asystent SOSW',
+                            text: 'Kliknij link, aby otworzyć swój zapisany plan zajęć i dyżurów:',
+                            url: fullLink
+                        });
+                        return;
+                    } catch (shareErr) {
+                        // Jeśli użytkownik zamknął okno udostępniania, link i tak jest już w schowku
+                    }
+                }
+
+                showToast('Skopiowano link z planem! Wklej go w wiadomości (Messenger / SMS) 🔗');
             } catch (e) {
-                showToast('Użyj przycisku „Zapisz plik (.JSON)” poniżej');
+                showToast('Użyj przycisku „Zapisz plik kopii” poniżej');
             }
         }
 
@@ -2941,6 +3218,10 @@
         // ==================== START APLIKACJI ====================
         window.onload = function() {
             loadState();
+            loadCloudAccountSession();
+            if (cloudAccount && cloudAccount.bucketKey) {
+                syncCloudPull(false);
+            }
             selectPlanDay(appState.selectedPlanDay);
             selectDutyFilter('all');
             renderSubstitutionsList();
