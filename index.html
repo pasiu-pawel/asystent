@@ -815,11 +815,6 @@
                         <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
                     </label>
                 </div>
-                <div class="text-center pt-1">
-                    <button onclick="downloadStandaloneHTML()" class="text-[11px] text-slate-400 hover:text-slate-200 underline">
-                        Dla autora: pobierz plik strony (index.html)
-                    </button>
-                </div>
             </div>
         </div>
     </div>
@@ -1316,10 +1311,9 @@
             scheduleCloudAutoPush();
         }
 
-        // ==================== KONTO W CHMURZE (NIEZAWODNA SYNCHRONIZACJA CORS) ====================
-        const CLOUD_SYNC_CHANNEL_PREFIX = 'sosw_asystent_sync_v2_';
-        const JSONBLOB_API = 'https://jsonblob.com/api/jsonBlob';
-        let cloudAccount = null; // { login, accountHash, blobId, lastSync }
+        // ==================== KONTO W CHMURZE (BEZPOŚREDNIA SYNCHRONIZACJA BEZ BLOKAD CORS) ====================
+        const CLOUD_SYNC_CHANNEL_PREFIX = 'sosw_asystent_v3_';
+        let cloudAccount = null; // { login, accountHash, lastSync }
         let cloudPushTimer = null;
 
         async function deriveAccountKey(login, pin) {
@@ -1327,17 +1321,16 @@
             const msgBuffer = new TextEncoder().encode(normalized);
             const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
             const hashArray = Array.from(new Uint8Array(hashBuffer));
-            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 40);
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 44);
         }
 
-        // Odczytujemy najnowszy identyfikator zasobu z lekkiego kanału rozgłoszeniowego (bez limitów i z pełnym CORS)
-        async function fetchLatestBlobIdForAccount(accountHash) {
+        async function fetchCloudPayload(accountHash) {
             const topic = `${CLOUD_SYNC_CHANNEL_PREFIX}${accountHash}`;
             const res = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=all`, {
                 method: 'GET',
                 cache: 'no-store'
             });
-            if (!res.ok) return null;
+            if (!res.ok) throw new Error('HTTP ' + res.status);
             const rawText = await res.text();
             const lines = rawText.trim().split('\n').filter(Boolean);
             for (let i = lines.length - 1; i >= 0; i--) {
@@ -1345,24 +1338,29 @@
                     const evt = JSON.parse(lines[i]);
                     if (evt && evt.message) {
                         const parsed = JSON.parse(evt.message);
-                        if (parsed && parsed.blobId) return parsed.blobId;
+                        if (parsed && typeof parsed === 'object' && Array.isArray(parsed.lessons)) {
+                            return parsed;
+                        }
                     }
                 } catch (e) {}
             }
             return null;
         }
 
-        async function publishBlobIdForAccount(accountHash, blobId) {
+        async function pushCloudPayload(accountHash, stateObj) {
             const topic = `${CLOUD_SYNC_CHANNEL_PREFIX}${accountHash}`;
-            await fetch(`https://ntfy.sh/${topic}`, {
+            const bodyStr = JSON.stringify({ ...stateObj, _updatedAt: Date.now() });
+            const res = await fetch(`https://ntfy.sh/${topic}`, {
                 method: 'POST',
-                body: JSON.stringify({ blobId, updatedAt: Date.now() })
+                body: bodyStr
             });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return true;
         }
 
         function loadCloudAccountSession() {
             try {
-                const raw = localStorage.getItem('sosw_cloud_session_v2');
+                const raw = localStorage.getItem('sosw_cloud_session_v3');
                 if (raw) {
                     cloudAccount = JSON.parse(raw);
                 }
@@ -1431,46 +1429,25 @@
             setAuthStatus('Tworzenie konta w chmurze...');
             try {
                 const accountHash = await deriveAccountKey(login, pin);
-                const existingBlobId = await fetchLatestBlobIdForAccount(accountHash);
-                if (existingBlobId) {
+                const existingData = await fetchCloudPayload(accountHash);
+                if (existingData) {
                     setAuthStatus('Takie konto już istnieje! Kliknij „Zaloguj się”, aby pobrać swoje dane.', true);
                     return;
                 }
 
-                // Tworzymy nowy magazyn danych w chmurze
-                const createRes = await fetch(JSONBLOB_API, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({ ...appState, _updatedAt: Date.now() })
-                });
-
-                if (!createRes.ok) {
-                    throw new Error('Błąd tworzenia magazynu');
-                }
-
-                const locationHeader = createRes.headers.get('Location') || createRes.headers.get('X-jsonblob');
-                const blobId = locationHeader ? locationHeader.split('/').pop() : null;
-                if (!blobId) {
-                    throw new Error('Brak identyfikatora konta');
-                }
-
-                await publishBlobIdForAccount(accountHash, blobId);
+                await pushCloudPayload(accountHash, appState);
 
                 cloudAccount = {
                     login,
                     accountHash,
-                    blobId,
                     lastSync: new Date().toLocaleTimeString('pl-PL')
                 };
-                localStorage.setItem('sosw_cloud_session_v2', JSON.stringify(cloudAccount));
+                localStorage.setItem('sosw_cloud_session_v3', JSON.stringify(cloudAccount));
                 updateAccountHeaderUI();
                 closeModal('install-modal');
                 showToast(`Utworzono konto "${login}" i wysłano dane w chmurę! ☁️`);
             } catch (e) {
-                setAuthStatus('Błąd połączenia z chmurą. Sprawdź internet i spróbuj ponownie.', true);
+                setAuthStatus('Błąd połączenia z chmurą (' + (e.message || 'brak sieci') + '). Sprawdź internet.', true);
             }
         }
 
@@ -1486,37 +1463,25 @@
             setAuthStatus('Szukanie konta i pobieranie danych...');
             try {
                 const accountHash = await deriveAccountKey(login, pin);
-                const blobId = await fetchLatestBlobIdForAccount(accountHash);
-                if (!blobId) {
+                const remoteData = await fetchCloudPayload(accountHash);
+                if (!remoteData) {
                     setAuthStatus('Nie znaleziono konta dla podanego loginu i PIN-u. Sprawdź pisownię lub kliknij „Załóż konto”.', true);
                     return;
                 }
 
-                const res = await fetch(`${JSONBLOB_API}/${blobId}`, {
-                    method: 'GET',
-                    headers: { 'Accept': 'application/json' },
-                    cache: 'no-store'
-                });
-                if (!res.ok) {
-                    setAuthStatus('Nie udało się odczytać danych z konta. Spróbuj za chwilę.', true);
-                    return;
-                }
-
-                const remoteData = await res.json();
                 cloudAccount = {
                     login,
                     accountHash,
-                    blobId,
                     lastSync: new Date().toLocaleTimeString('pl-PL')
                 };
-                localStorage.setItem('sosw_cloud_session_v2', JSON.stringify(cloudAccount));
+                localStorage.setItem('sosw_cloud_session_v3', JSON.stringify(cloudAccount));
 
                 applyRemoteDataToApp(remoteData);
                 updateAccountHeaderUI();
                 closeModal('install-modal');
                 showToast(`Zalogowano jako "${login}"! Wczytano Twój plan i kartę ☁️`);
             } catch (e) {
-                setAuthStatus('Błąd połączenia z chmurą. Sprawdź internet.', true);
+                setAuthStatus('Błąd połączenia z chmurą (' + (e.message || 'brak sieci') + '). Sprawdź internet.', true);
             }
         }
 
@@ -1542,7 +1507,7 @@
         }
 
         function scheduleCloudAutoPush() {
-            if (!cloudAccount || !cloudAccount.blobId) return;
+            if (!cloudAccount || !cloudAccount.accountHash) return;
             clearTimeout(cloudPushTimer);
             cloudPushTimer = setTimeout(() => {
                 syncCloudPush(false);
@@ -1550,27 +1515,14 @@
         }
 
         async function syncCloudPush(showNotification = false) {
-            if (!cloudAccount || !cloudAccount.blobId) return;
+            if (!cloudAccount || !cloudAccount.accountHash) return;
             try {
-                const payload = {
-                    ...appState,
-                    _updatedAt: Date.now()
-                };
-                const res = await fetch(`${JSONBLOB_API}/${cloudAccount.blobId}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify(payload)
-                });
-                if (res.ok) {
-                    cloudAccount.lastSync = new Date().toLocaleTimeString('pl-PL');
-                    localStorage.setItem('sosw_cloud_session_v2', JSON.stringify(cloudAccount));
-                    const syncEl = document.getElementById('account-last-sync');
-                    if (syncEl) syncEl.textContent = `Zsynchronizowano o ${cloudAccount.lastSync} ✓`;
-                    if (showNotification) showToast('Wysłano najnowsze zmiany do chmury ☁️');
-                }
+                await pushCloudPayload(cloudAccount.accountHash, appState);
+                cloudAccount.lastSync = new Date().toLocaleTimeString('pl-PL');
+                localStorage.setItem('sosw_cloud_session_v3', JSON.stringify(cloudAccount));
+                const syncEl = document.getElementById('account-last-sync');
+                if (syncEl) syncEl.textContent = `Zsynchronizowano o ${cloudAccount.lastSync} ✓`;
+                if (showNotification) showToast('Wysłano najnowsze zmiany do chmury ☁️');
             } catch (e) {
                 if (showNotification) showToast('Brak połączenia z internetem — zapisano lokalnie');
             }
@@ -1579,21 +1531,11 @@
         async function syncCloudPull(showNotification = false) {
             if (!cloudAccount || !cloudAccount.accountHash) return;
             try {
-                const latestBlobId = await fetchLatestBlobIdForAccount(cloudAccount.accountHash);
-                const targetBlobId = latestBlobId || cloudAccount.blobId;
-                if (!targetBlobId) return;
-
-                const res = await fetch(`${JSONBLOB_API}/${targetBlobId}`, {
-                    method: 'GET',
-                    headers: { 'Accept': 'application/json' },
-                    cache: 'no-store'
-                });
-                if (res.ok) {
-                    const remoteData = await res.json();
-                    cloudAccount.blobId = targetBlobId;
+                const remoteData = await fetchCloudPayload(cloudAccount.accountHash);
+                if (remoteData) {
                     applyRemoteDataToApp(remoteData);
                     cloudAccount.lastSync = new Date().toLocaleTimeString('pl-PL');
-                    localStorage.setItem('sosw_cloud_session_v2', JSON.stringify(cloudAccount));
+                    localStorage.setItem('sosw_cloud_session_v3', JSON.stringify(cloudAccount));
                     const syncEl = document.getElementById('account-last-sync');
                     if (syncEl) syncEl.textContent = `Pobrano z chmury o ${cloudAccount.lastSync} ✓`;
                     if (showNotification) showToast('Pobrano najnowsze dane z konta 🔄');
@@ -1605,7 +1547,7 @@
 
         function cloudLogout() {
             cloudAccount = null;
-            localStorage.removeItem('sosw_cloud_session_v2');
+            localStorage.removeItem('sosw_cloud_session_v3');
             updateAccountHeaderUI();
             showToast('Wylogowano z konta na tym urządzeniu');
         }
