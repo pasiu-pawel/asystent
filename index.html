@@ -36,6 +36,15 @@
             color: #f8fafc;
             -webkit-tap-highlight-color: transparent;
             overflow-x: hidden;
+            transition: background 0.4s ease;
+        }
+
+        body.theme-spring {
+            background: radial-gradient(circle at 15% 10%, #064e3b 0%, #0f172a 52%, #3b0764 100%);
+        }
+
+        body.theme-classic {
+            background: radial-gradient(circle at 15% 10%, #1e293b 0%, #090d16 55%, #111827 100%);
         }
 
         /* Delikatna zimowo-matematyczna siatka w tle */
@@ -149,13 +158,15 @@
 
         <div class="max-w-2xl mx-auto px-3 sm:px-4 pb-3 pt-1 flex items-center justify-between gap-1.5 min-w-0">
             <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-rose-600 via-amber-500 to-emerald-600 flex items-center justify-center shadow-lg shadow-rose-900/40 border border-amber-200/40 shrink-0 text-base sm:text-lg">
+                <div id="header-app-icon" class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-rose-600 via-amber-500 to-emerald-600 flex items-center justify-center shadow-lg shadow-rose-900/40 border border-amber-200/40 shrink-0 text-base sm:text-lg">
                     🎄
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
                         <h1 class="font-bold text-sm sm:text-base tracking-tight text-white truncate">Asystent SOSW</h1>
-                        <span class="hidden min-[380px]:inline-block text-[10px] px-2 py-0.5 rounded-full bg-gradient-to-r from-rose-500/30 to-amber-500/30 text-amber-200 border border-amber-300/40 font-semibold shrink-0">Zima ✨</span>
+                        <button type="button" onclick="cycleAppTheme()" id="theme-badge-btn" class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-gradient-to-r from-rose-500/30 to-amber-500/30 text-amber-200 border border-amber-300/40 font-semibold shrink-0 hover:brightness-110 transition" title="Kliknij, aby zmienić motyw aplikacji">
+                            Zima ✨
+                        </button>
                     </div>
                     <p id="header-date" class="text-[11px] sm:text-xs text-emerald-200/85 capitalize truncate">Ładowanie daty...</p>
                 </div>
@@ -166,14 +177,13 @@
                 <button onclick="openModal('sound-modal')" id="sound-toggle-btn" class="p-1.5 sm:p-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 hover:bg-amber-500/30 transition flex items-center justify-center" title="Dzwonki dyżurów i przerw">
                     <span id="sound-status-icon" class="text-sm leading-none">🔔</span>
                 </button>
-                <!-- Przycisk Śniegu -->
-                <button onclick="toggleSnow()" id="snow-toggle-btn" class="p-1.5 sm:p-2 rounded-xl bg-sky-500/20 border border-sky-400/35 text-sky-200 hover:bg-sky-500/30 transition flex items-center justify-center" title="Włącz/wyłącz śnieg">
-                    <span class="text-sm leading-none">❄️</span>
+                <!-- Przycisk Zmiany Motywu -->
+                <button onclick="cycleAppTheme()" id="theme-toggle-btn" class="p-1.5 sm:p-2 rounded-xl bg-sky-500/20 border border-sky-400/35 text-sky-200 hover:bg-sky-500/30 transition flex items-center justify-center" title="Zmień motyw (Zima / Wiosna / Klasyczny)">
+                    <span id="theme-toggle-icon" class="text-sm leading-none">🎨</span>
                 </button>
-                <!-- Przycisk Symulacji Godziny -->
-                <button onclick="openModal('sim-modal')" id="sim-badge-btn" class="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-emerald-950/80 border border-emerald-400/35 text-[11px] sm:text-xs font-medium text-emerald-200 hover:border-amber-400/60 transition flex items-center gap-1" title="Symuluj dowolną godzinę">
-                    <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" id="live-dot"></span>
-                    <span id="sim-btn-label" class="hidden min-[410px]:inline">Na żywo</span>
+                <!-- Przycisk Śniegu -->
+                <button onclick="toggleSnow()" id="snow-toggle-btn" class="p-1.5 sm:p-2 rounded-xl bg-sky-500/20 border border-sky-400/35 text-sky-200 hover:bg-sky-500/30 transition flex items-center justify-center" title="Włącz/wyłącz padający śnieg">
+                    <span class="text-sm leading-none">❄️</span>
                 </button>
                 <!-- Przycisk Konta i Synchronizacji w Chmurze -->
                 <button onclick="openAccountModal()" id="account-header-btn" class="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-rose-500/20 border border-rose-400/35 text-rose-200 hover:bg-rose-500/30 transition flex items-center gap-1 text-[11px] sm:text-xs font-bold shrink-0" title="Konto i synchronizacja między urządzeniami">
@@ -264,6 +274,27 @@
                     </button>
                 </div>
                 <div id="today-entered-list" class="space-y-2.5">
+                    <!-- Wypełniane dynamicznie -->
+                </div>
+            </div>
+
+            <!-- Podręczny notatnik / Checklista "Do załatwienia" -->
+            <div class="frost-card rounded-3xl p-4 space-y-3 border-emerald-400/25">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+                        <span>📝</span> Notatnik — Do załatwienia
+                    </h3>
+                    <button type="button" onclick="clearCompletedTodos()" id="clear-todos-btn" class="hidden text-[11px] font-semibold text-rose-300 hover:text-rose-200">
+                        Usuń wykonane
+                    </button>
+                </div>
+                <form onsubmit="addTodoItem(event)" class="flex gap-2">
+                    <input type="text" id="todo-new-input" placeholder="np. Oddać dziennik, zadzwonić do rodzica..." class="flex-1 bg-slate-950/85 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 focus:border-emerald-400 focus:outline-none">
+                    <button type="submit" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-extrabold text-xs hover:brightness-110 transition shrink-0">
+                        + Dodaj
+                    </button>
+                </form>
+                <div id="todo-checklist-container" class="space-y-1.5">
                     <!-- Wypełniane dynamicznie -->
                 </div>
             </div>
@@ -512,8 +543,8 @@
                     </h2>
                     <p class="text-xs text-emerald-200/85">Automatyczne wyliczenia etatu, ponadwymiarowych i zastępstw</p>
                 </div>
-                <button onclick="autoFillWorkCardFromPlan()" class="px-3 py-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-extrabold text-xs shadow-lg hover:brightness-110 transition shrink-0">
-                    ⚡ Wczytaj z planu
+                <button onclick="applyBaseWeekToMonth()" class="px-3 py-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-extrabold text-xs shadow-lg hover:brightness-110 transition shrink-0">
+                    ⚡ Powiel bazę na m-c
                 </button>
             </div>
 
@@ -567,13 +598,33 @@
                         </select>
                     </div>
                 </div>
+            </div>
 
-                <!-- Szybkie akcje dla karty -->
-                <div class="flex items-center justify-between gap-2 pt-1">
-                    <button onclick="copyWorkCardFirstWeek()" class="flex-1 py-2 px-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-[11px] font-bold text-amber-200 transition">
-                        📋 Powiel 1. tydzień
+            <!-- BAZOWA TYGODNIÓWKA (SZABLON PN–PT Z PODZIAŁEM NA L / U / G) -->
+            <div class="frost-card rounded-3xl p-4 space-y-3 border-emerald-400/35">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+                            <span>🗓️</span> Bazowa tygodniówka (stały wzór Pn–Pt)
+                        </h3>
+                        <p class="text-[11px] text-slate-300 mt-0.5">Ustaw raz swoje stałe godziny l / u / g i powiel na cały miesiąc</p>
+                    </div>
+                    <button type="button" onclick="importBaseWeekFromPlan()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-[11px] font-bold text-amber-200 border border-amber-400/25 transition shrink-0" title="Zaciągnij sumę godzin z zakładki Plan">
+                        📥 Z planu
                     </button>
-                    <button onclick="clearWorkCardMonth()" class="py-2 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-[11px] font-bold text-rose-200 border border-rose-500/30 transition">
+                </div>
+
+                <!-- Siatka bazowej tygodniówki Pn–Pt -->
+                <div id="wc-base-week-grid" class="grid grid-cols-5 gap-1.5">
+                    <!-- Wypełniane dynamicznie -->
+                </div>
+
+                <!-- Przyciski akcji dla bazowej tygodniówki -->
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <button type="button" onclick="applyBaseWeekToMonth()" class="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 text-xs font-extrabold hover:brightness-110 transition shadow-md">
+                        ⚡ Powiel bazę na wszystkie tygodnie miesiąca
+                    </button>
+                    <button type="button" onclick="clearWorkCardMonth()" class="py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-[11px] font-bold text-rose-200 border border-rose-500/30 transition">
                         Wyczyść m-c
                     </button>
                 </div>
@@ -877,6 +928,15 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-200 mb-1">Sala / Gabinet</label>
                         <input type="text" id="lesson-room-input" placeholder="np. s. 14" class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-200 mb-1.5">Stopień niepełnosprawności (do Karty Pracy)</label>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button type="button" onclick="setLessonLevel('l')" id="lvl-btn-l" class="lvl-btn py-2 rounded-xl text-xs font-extrabold border transition">l • Lekki</button>
+                        <button type="button" onclick="setLessonLevel('u')" id="lvl-btn-u" class="lvl-btn py-2 rounded-xl text-xs font-extrabold border transition">u • Umiark.</button>
+                        <button type="button" onclick="setLessonLevel('g')" id="lvl-btn-g" class="lvl-btn py-2 rounded-xl text-xs font-extrabold border transition">g • Głęboki</button>
                     </div>
                 </div>
 
@@ -1210,10 +1270,10 @@
         };
 
         const DEFAULT_DEMO_LESSONS = [
-            { id: 'demo-1', day: 5, category: 'lesson', start: '08:00', end: '08:45', subject: 'Matematyka', className: 'kl. 7a', room: 's. 14', note: 'Ułamki zwykłe i dziesiętne' },
-            { id: 'demo-2', day: 5, category: 'rewalidacja', start: '09:45', end: '10:45', subject: 'Zajęcia rewalidacyjne', className: 'Kacper M.', room: 'gab. 4', note: 'Koncentracja i logika' },
-            { id: 'demo-3', day: 5, category: 'lesson', start: '10:45', end: '11:30', subject: 'Matematyka', className: 'kl. 8b', room: 's. 14', note: 'Powtórka przed egzaminem' },
-            { id: 'demo-4', day: 1, category: 'lesson', start: '08:55', end: '09:40', subject: 'Matematyka', className: 'kl. 6a', room: 's. 12', note: '' }
+            { id: 'demo-1', day: 5, category: 'lesson', level: 'u', start: '08:00', end: '08:45', subject: 'Matematyka', className: 'kl. 7a', room: 's. 14', note: 'Ułamki zwykłe i dziesiętne' },
+            { id: 'demo-2', day: 5, category: 'rewalidacja', level: 'g', start: '09:45', end: '10:45', subject: 'Zajęcia rewalidacyjne', className: 'Kacper M.', room: 'gab. 4', note: 'Koncentracja i logika' },
+            { id: 'demo-3', day: 5, category: 'lesson', level: 'l', start: '10:45', end: '11:30', subject: 'Matematyka', className: 'kl. 8b', room: 's. 14', note: 'Powtórka przed egzaminem' },
+            { id: 'demo-4', day: 1, category: 'lesson', level: 'u', start: '08:55', end: '09:40', subject: 'Matematyka', className: 'kl. 6a', room: 's. 12', note: '' }
         ];
 
         const DEFAULT_DEMO_DUTIES = [
@@ -1227,10 +1287,12 @@
             lessons: [],
             duties: [],
             substitutions: [], // { id, type: 'zastepstwo'|'oddelegowanie', date: 'YYYY-MM-DD', start, end, hours, desc, place }
+            todos: [], // { id, text, done }
             customEvents: [],
             voivodeship: 'lodzkie',
             selectedPlanDay: 1,
             selectedDutyFilter: 'all',
+            theme: 'winter', // 'winter' | 'spring' | 'classic'
             snowEnabled: true,
             soundSettings: {
                 dutyEnabled: true,
@@ -1243,6 +1305,13 @@
                 etat: 18,
                 overtimeCap: 5,
                 priority: 'u',
+                baseWeek: {
+                    1: { l: 0, u: 0, g: 0 },
+                    2: { l: 0, u: 0, g: 0 },
+                    3: { l: 0, u: 0, g: 0 },
+                    4: { l: 0, u: 0, g: 0 },
+                    5: { l: 0, u: 0, g: 0 }
+                },
                 months: {}
             }
         };
@@ -1250,6 +1319,7 @@
         let simulation = { active: false, day: 5, timeStr: '08:48' };
         let editingLessonId = null;
         let currentModalCategory = 'lesson';
+        let currentModalLevel = 'u';
         let editingDutyId = null;
         let dutyModalSelectedDays = [1];
         let currentSubModalType = 'zastepstwo';
@@ -1309,6 +1379,14 @@
         function saveState() {
             localStorage.setItem('sosw_teacher_festive_clean_v1', JSON.stringify(appState));
             scheduleCloudAutoPush();
+        }
+
+        function scheduleCloudAutoPush() {
+            if (!cloudAccount || !cloudAccount.accountHash) return;
+            clearTimeout(cloudPushTimer);
+            cloudPushTimer = setTimeout(() => {
+                syncCloudPush(false);
+            }, 900);
         }
 
         // ==================== KONTO W CHMURZE (BEZPOŚREDNIA SYNCHRONIZACJA BEZ BLOKAD CORS) ====================
@@ -1558,6 +1636,7 @@
             appState = {
                 ...appState,
                 ...remoteData,
+                todos: Array.isArray(remoteData.todos) ? remoteData.todos : (appState.todos || []),
                 soundSettings: { ...appState.soundSettings, ...(remoteData.soundSettings || {}) },
                 workCard: {
                     ...appState.workCard,
@@ -1566,6 +1645,8 @@
                 }
             };
             localStorage.setItem('sosw_teacher_festive_clean_v1', JSON.stringify(appState));
+            applyThemeUI();
+            renderTodoChecklist();
             selectPlanDay(appState.selectedPlanDay || 1);
             selectDutyFilter('all');
             renderSubstitutionsList();
@@ -1573,13 +1654,106 @@
             renderWorkCard();
             updateLiveDashboard();
         }
+        // ==================== MOTYWY APLIKACJI I NOTATNIK (CHECKLISTA) ====================
+        const APP_THEMES = [
+            { id: 'winter', badge: 'Zima ✨', icon: '🎄', snow: true, lights: true, toast: 'Motyw: Zimowy Świąteczny 🎄' },
+            { id: 'spring', badge: 'Wiosna 🌸', icon: '🌸', snow: false, lights: false, toast: 'Motyw: Wiosenny 🌸' },
+            { id: 'classic', badge: 'Szkolny 🌙', icon: '🏫', snow: false, lights: false, toast: 'Motyw: Szkolny Klasyczny 🏫' }
+        ];
 
-        function scheduleCloudAutoPush() {
-            if (!cloudAccount || !cloudAccount.accountHash) return;
-            clearTimeout(cloudPushTimer);
-            cloudPushTimer = setTimeout(() => {
-                syncCloudPush(false);
-            }, 900);
+        function applyThemeUI() {
+            const currentId = appState.theme || 'winter';
+            const cfg = APP_THEMES.find(t => t.id === currentId) || APP_THEMES[0];
+
+            document.body.classList.remove('theme-spring', 'theme-classic');
+            if (cfg.id === 'spring') document.body.classList.add('theme-spring');
+            if (cfg.id === 'classic') document.body.classList.add('theme-classic');
+
+            const badgeBtn = document.getElementById('theme-badge-btn');
+            if (badgeBtn) badgeBtn.textContent = cfg.badge;
+
+            const appIcon = document.getElementById('header-app-icon');
+            if (appIcon) appIcon.textContent = cfg.icon;
+
+            const lightsWire = document.querySelector('.lights-wire');
+            if (lightsWire) lightsWire.style.display = cfg.lights ? 'flex' : 'none';
+
+            const snowCanvas = document.getElementById('snow-canvas');
+            if (snowCanvas) snowCanvas.style.display = cfg.snow ? 'block' : 'none';
+            appState.snowEnabled = cfg.snow;
+        }
+
+        function cycleAppTheme() {
+            const curIdx = APP_THEMES.findIndex(t => t.id === (appState.theme || 'winter'));
+            const next = APP_THEMES[(curIdx + 1) % APP_THEMES.length];
+            appState.theme = next.id;
+            applyThemeUI();
+            saveState();
+            showToast(next.toast);
+        }
+
+        function renderTodoChecklist() {
+            const container = document.getElementById('todo-checklist-container');
+            const clearBtn = document.getElementById('clear-todos-btn');
+            if (!container) return;
+
+            if (!Array.isArray(appState.todos)) appState.todos = [];
+            const hasDone = appState.todos.some(t => t.done);
+            if (clearBtn) clearBtn.classList.toggle('hidden', !hasDone);
+
+            if (appState.todos.length === 0) {
+                container.innerHTML = `<div class="text-center py-2.5 text-[11px] text-slate-400">Brak zapisanych spraw. Dopisz krótką notatkę powyżej ✍️</div>`;
+                return;
+            }
+
+            container.innerHTML = appState.todos.map(item => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border ${item.done ? 'bg-slate-950/45 border-white/10 opacity-60' : 'bg-slate-950/80 border-emerald-400/20'} transition">
+                    <button type="button" onclick="toggleTodoItem('${item.id}')" class="flex items-center gap-2.5 flex-1 text-left min-w-0">
+                        <span class="w-5 h-5 rounded-lg border flex items-center justify-center text-xs font-extrabold shrink-0 ${item.done ? 'bg-emerald-500 border-emerald-400 text-slate-950' : 'border-slate-500 text-transparent'}">
+                            ✓
+                        </span>
+                        <span class="text-xs font-medium truncate ${item.done ? 'line-through text-slate-400' : 'text-white'}">${item.text}</span>
+                    </button>
+                    <button type="button" onclick="deleteTodoItem('${item.id}')" class="p-1 text-slate-400 hover:text-rose-300 text-xs shrink-0" title="Usuń notatkę">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function addTodoItem(e) {
+            if (e) e.preventDefault();
+            const input = document.getElementById('todo-new-input');
+            const text = input.value.trim();
+            if (!text) return;
+            if (!Array.isArray(appState.todos)) appState.todos = [];
+            appState.todos.unshift({
+                id: 'todo-' + Date.now(),
+                text,
+                done: false
+            });
+            input.value = '';
+            saveState();
+            renderTodoChecklist();
+        }
+
+        function toggleTodoItem(id) {
+            const item = (appState.todos || []).find(t => t.id === id);
+            if (!item) return;
+            item.done = !item.done;
+            saveState();
+            renderTodoChecklist();
+        }
+
+        function deleteTodoItem(id) {
+            appState.todos = (appState.todos || []).filter(t => t.id !== id);
+            saveState();
+            renderTodoChecklist();
+        }
+
+        function clearCompletedTodos() {
+            appState.todos = (appState.todos || []).filter(t => !t.done);
+            saveState();
+            renderTodoChecklist();
+            showToast('Usunięto odhaczone zadania');
         }
 
         async function syncCloudPush(showNotification = false) {
@@ -1738,7 +1912,13 @@
             return { icon: '🎄', label: 'Lekcja', border: 'border-emerald-400/40', bg: 'bg-emerald-950/55', badge: 'bg-emerald-500/25 text-emerald-200 border-emerald-400/40' };
         }
 
-        // ==================== AKTUALIZACJA EKRANU "TERAZ" ====================
+        function getLevelBadge(lvl) {
+            if (lvl === 'l') return { code: 'l', label: 'lekki (l)', cls: 'bg-sky-500/25 text-sky-200 border-sky-400/40' };
+            if (lvl === 'g') return { code: 'g', label: 'głęboki (g)', cls: 'bg-rose-500/25 text-rose-200 border-rose-400/40' };
+            return { code: 'u', label: 'umiark. (u)', cls: 'bg-emerald-500/25 text-emerald-200 border-emerald-400/40' };
+        }
+
+        // ==================== AKTUALIZACJA PULPITU NA ŻYWO ====================
         function updateLiveDashboard() {
             const ctx = getCurrentTimeContext();
             const pad = n => String(n).padStart(2, '0');
@@ -1746,8 +1926,8 @@
             document.getElementById('live-clock').textContent = `${pad(ctx.hours)}:${pad(ctx.minutes)}:${pad(ctx.seconds)}`;
             document.getElementById('now-day-name').textContent = DAY_NAMES[ctx.day];
 
-            const dateOptions = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
-            document.getElementById('header-date').textContent = ctx.dateObj.toLocaleDateString('pl-PL', dateOptions);
+            const dateStr = ctx.dateObj.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
+            document.getElementById('header-date').textContent = `${DAY_NAMES[ctx.day]}, ${dateStr}`;
 
             const pill = document.getElementById('now-status-pill');
             const titleEl = document.getElementById('now-main-title');
@@ -1757,6 +1937,7 @@
             const progressBar = document.getElementById('now-progress-bar');
             const startEl = document.getElementById('now-start-time');
             const endEl = document.getElementById('now-end-time');
+            const dutyAlertCard = document.getElementById('duty-alert-card');
 
             const dayLessons = appState.lessons
                 .filter(l => l.day === ctx.day)
@@ -1766,16 +1947,18 @@
                 .filter(d => d.day === ctx.day)
                 .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
 
-            // Sprawdzenie alertu dyżuru
-            const dutyAlertCard = document.getElementById('duty-alert-card');
+            // Sprawdzamy dyżur (aktywny lub za max 5 minut)
             const activeDuty = dayDuties.find(d => ctx.totalMinutes >= timeToMinutes(d.start) && ctx.totalMinutes < timeToMinutes(d.end));
-            const upcomingDuty = dayDuties.find(d => timeToMinutes(d.start) > ctx.totalMinutes && (timeToMinutes(d.start) - ctx.totalMinutes) <= 10);
+            const upcomingDuty = !activeDuty ? dayDuties.find(d => {
+                const diff = timeToMinutes(d.start) - ctx.totalMinutes;
+                return diff > 0 && diff <= 5;
+            }) : null;
 
             // Wyzwalanie dzwonka na start dyżuru
             if (activeDuty && ctx.seconds === 0 && ctx.totalMinutes === timeToMinutes(activeDuty.start)) {
-                const triggerKey = `duty-${ctx.day}-${activeDuty.start}`;
-                if (appState.soundSettings.dutyEnabled && lastTriggeredAlertKey !== triggerKey) {
-                    lastTriggeredAlertKey = triggerKey;
+                const dutyKey = `duty-${activeDuty.id}-${ctx.totalMinutes}`;
+                if (appState.soundSettings.dutyEnabled && lastTriggeredAlertKey !== dutyKey) {
+                    lastTriggeredAlertKey = dutyKey;
                     playSelectedRingtone();
                 }
             }
@@ -1971,6 +2154,7 @@
 
             container.innerHTML = items.map(item => {
                 const style = getCategoryBadge(item.category);
+                const lvlBadge = getLevelBadge(item.level || 'u');
                 return `
                     <div onclick="openEditLessonModal('${item.id}')" class="frost-card rounded-2xl p-4 border ${style.border} hover:border-amber-300/70 transition cursor-pointer">
                         <div class="flex items-start justify-between gap-3">
@@ -1985,6 +2169,9 @@
                                         </span>
                                         <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${style.badge}">
                                             ${style.label}
+                                        </span>
+                                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${lvlBadge.cls}">
+                                            ${lvlBadge.label}
                                         </span>
                                     </div>
                                     <div class="text-sm font-extrabold text-white mt-1.5">${item.subject}</div>
@@ -2002,6 +2189,22 @@
         }
 
         // Modal dodawania/edycji zajęć (puste pole przedmiotu na start)
+        function setLessonLevel(lvl) {
+            currentModalLevel = lvl || 'u';
+            ['l', 'u', 'g'].forEach(code => {
+                const btn = document.getElementById(`lvl-btn-${code}`);
+                if (!btn) return;
+                if (code === currentModalLevel) {
+                    const activeColors = code === 'l'
+                        ? 'border-sky-300 bg-sky-500/30 text-sky-100'
+                        : (code === 'g' ? 'border-rose-300 bg-rose-500/30 text-rose-100' : 'border-emerald-300 bg-emerald-500/30 text-emerald-100');
+                    btn.className = `lvl-btn py-2 rounded-xl text-xs font-extrabold border transition ${activeColors}`;
+                } else {
+                    btn.className = 'lvl-btn py-2 rounded-xl text-xs font-bold border border-white/10 bg-slate-900/70 text-slate-400 transition';
+                }
+            });
+        }
+
         function setLessonCategory(cat) {
             currentModalCategory = cat;
             ['lesson', 'rewalidacja', 'swietlica'].forEach(c => {
@@ -2032,6 +2235,7 @@
             document.getElementById('lesson-modal-title').textContent = 'Dodaj nowe zajęcia';
             document.getElementById('lesson-day-select').value = appState.selectedPlanDay;
             setLessonCategory('lesson');
+            setLessonLevel('u');
             document.getElementById('lesson-start-input').value = '08:00';
             document.getElementById('lesson-end-input').value = '08:45';
             document.getElementById('lesson-subject-input').value = '';
@@ -2049,6 +2253,7 @@
             document.getElementById('lesson-modal-title').textContent = 'Edytuj zajęcia';
             document.getElementById('lesson-day-select').value = item.day;
             setLessonCategory(item.category || 'lesson');
+            setLessonLevel(item.level || 'u');
             document.getElementById('lesson-start-input').value = item.start;
             document.getElementById('lesson-end-input').value = item.end;
             document.getElementById('lesson-subject-input').value = item.subject;
@@ -2080,13 +2285,14 @@
             if (editingLessonId) {
                 const idx = appState.lessons.findIndex(l => l.id === editingLessonId);
                 if (idx !== -1) {
-                    appState.lessons[idx] = { id: editingLessonId, day, category: currentModalCategory, start, end, subject, className, room, note };
+                    appState.lessons[idx] = { id: editingLessonId, day, category: currentModalCategory, level: currentModalLevel, start, end, subject, className, room, note };
                 }
             } else {
                 appState.lessons.push({
                     id: 'les-' + Date.now(),
                     day,
                     category: currentModalCategory,
+                    level: currentModalLevel,
                     start,
                     end,
                     subject,
@@ -2583,8 +2789,10 @@
             simulation.active = true;
             simulation.day = Number(document.getElementById('sim-day').value);
             simulation.timeStr = document.getElementById('sim-time').value || '08:48';
-            document.getElementById('sim-btn-label').textContent = `${DAY_SHORT[simulation.day]} ${simulation.timeStr}`;
-            document.getElementById('live-dot').className = 'w-2 h-2 rounded-full bg-amber-400';
+            const simLabel = document.getElementById('sim-btn-label');
+            const liveDot = document.getElementById('live-dot');
+            if (simLabel) simLabel.textContent = `${DAY_SHORT[simulation.day]} ${simulation.timeStr}`;
+            if (liveDot) liveDot.className = 'w-2 h-2 rounded-full bg-amber-400';
             closeModal('sim-modal');
             updateLiveDashboard();
             showToast('Tryb testowy aktywny');
@@ -2592,8 +2800,10 @@
 
         function resetSimulation() {
             simulation.active = false;
-            document.getElementById('sim-btn-label').textContent = 'Na żywo';
-            document.getElementById('live-dot').className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+            const simLabel = document.getElementById('sim-btn-label');
+            const liveDot = document.getElementById('live-dot');
+            if (simLabel) simLabel.textContent = 'Na żywo';
+            if (liveDot) liveDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
             closeModal('sim-modal');
             updateLiveDashboard();
             showToast('Przywrócono czas rzeczywisty');
@@ -2624,11 +2834,12 @@
         // ==================== ŚNIEG W TLE ====================
         function toggleSnow() {
             appState.snowEnabled = !appState.snowEnabled;
-            const canvas = document.getElementById('snow-canvas');
-            const btn = document.getElementById('snow-toggle-btn');
-            canvas.style.display = appState.snowEnabled ? 'block' : 'none';
-            btn.classList.toggle('opacity-40', !appState.snowEnabled);
+            const snowCanvas = document.getElementById('snow-canvas');
+            const snowBtn = document.getElementById('snow-toggle-btn');
+            if (snowCanvas) snowCanvas.style.display = appState.snowEnabled ? 'block' : 'none';
+            if (snowBtn) snowBtn.style.opacity = appState.snowEnabled ? '1' : '0.45';
             saveState();
+            showToast(appState.snowEnabled ? 'Śnieg włączony ❄️' : 'Śnieg wyłączony');
         }
 
         function initSnow() {
@@ -2940,238 +3151,111 @@
             document.getElementById('wc-cap-input').value = wc.overtimeCap;
             document.getElementById('wc-prio-select').value = wc.priority;
 
+            renderBaseWeekGrid();
+
             const bucket = getWorkCardBucket(wc.year, wc.month);
             const weeks = getWorkCardWeeks(wc.year, wc.month);
+            const dayNamesShort = ['', 'Pn', 'Wt', 'Śr', 'Czw', 'Pt'];
 
-            const sumMonth = {
+            let monthTotalE = 0, monthTotalP = 0, monthTotalZ = 0;
+            const monthByLevel = {
                 l: { E: 0, P: 0, Z: 0 },
                 u: { E: 0, P: 0, Z: 0 },
                 g: { E: 0, P: 0, Z: 0 }
             };
 
-            let weeksHtml = '';
+            const weeksContainer = document.getElementById('wc-weeks-container');
+            weeksContainer.innerHTML = weeks.map((week, wIdx) => {
+                const res = calculateWorkCardWeek(week, bucket);
+                monthTotalE = wcRound2(monthTotalE + res.totalE);
+                monthTotalP = wcRound2(monthTotalP + res.totalP);
+                const weekZSum = wcRound2(res.Z.l + res.Z.u + res.Z.g);
+                monthTotalZ = wcRound2(monthTotalZ + weekZSum);
 
-            weeks.forEach((week, wIdx) => {
-                const calc = calculateWorkCardWeek(week, bucket);
                 WC_LEVELS.forEach(lvl => {
-                    sumMonth[lvl].E = wcRound2(sumMonth[lvl].E + calc.E[lvl]);
-                    sumMonth[lvl].P = wcRound2(sumMonth[lvl].P + calc.P[lvl]);
-                    sumMonth[lvl].Z = wcRound2(sumMonth[lvl].Z + calc.Z[lvl]);
+                    monthByLevel[lvl].E = wcRound2(monthByLevel[lvl].E + res.E[lvl]);
+                    monthByLevel[lvl].P = wcRound2(monthByLevel[lvl].P + res.P[lvl]);
+                    monthByLevel[lvl].Z = wcRound2(monthByLevel[lvl].Z + res.Z[lvl]);
                 });
 
-                const weekSumZ = wcRound2(calc.Z.l + calc.Z.u + calc.Z.g);
-                const normText = calc.wasNormRounded
-                    ? `${wcFmtNum(calc.exactNorm)}h → ${wcFmtNum(calc.roundedNorm)}h`
-                    : `${wcFmtNum(calc.roundedNorm)}h`;
-
-                // Kafelki dni Pn-Pt w karcie tygodnia — od razu widoczne wiersze l / u / g bez ciasnego pola Z
-                const daysGridHtml = week.days.map((d, dIdx) => {
-                    const dayShort = ['PN', 'WT', 'ŚR', 'CZW', 'PT'][dIdx];
+                const daysHtml = week.days.map(d => {
                     if (!d.inMonth) {
-                        return `
-                            <div class="p-1.5 rounded-2xl bg-slate-950/40 border border-white/5 text-center opacity-40 flex flex-col justify-center">
-                                <div class="text-[10px] font-bold text-slate-400">${dayShort}</div>
-                                <div class="text-[9px] text-slate-500 mt-1">poza</div>
-                            </div>
-                        `;
+                        return `<div class="p-1.5 rounded-xl bg-slate-950/30 border border-white/5 opacity-35 text-center flex flex-col justify-center">
+                            <div class="text-[10px] font-bold text-slate-400">${dayNamesShort[d.dayNumber]}</div>
+                            <div class="text-[9px] text-slate-500">—</div>
+                        </div>`;
                     }
-
                     const st = bucket.statuses[d.iso] || 'WORK';
-                    const stBadge = {
-                        WORK: { label: 'Praca', cls: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/35' },
-                        W: { label: 'W', cls: 'bg-slate-600 text-white border-slate-400' },
-                        L4: { label: 'L4', cls: 'bg-rose-600 text-white border-rose-400' },
-                        ODD: { label: 'ODD', cls: 'bg-purple-600 text-white border-purple-400' }
-                    }[st];
-
-                    const dayZSum = WC_LEVELS.reduce((acc, lvl) => acc + (parseFloat(bucket.hours[`${d.iso}_${lvl}_Z`]) || 0), 0);
-
-                    const inputsHtml = st === 'WORK' ? `
-                        <div class="w-full space-y-1 mt-0.5">
-                            ${WC_LEVELS.map(lvl => {
-                                const val = bucket.hours[`${d.iso}_${lvl}_P`] ?? '';
-                                const lvlColor = lvl === 'l' ? 'text-sky-300' : (lvl === 'u' ? 'text-emerald-300' : 'text-rose-300');
-                                return `
-                                    <div class="relative flex items-center">
-                                        <span class="absolute left-1.5 text-[10px] font-extrabold uppercase ${lvlColor} pointer-events-none">${lvl}</span>
-                                        <input type="number" step="0.5" min="0" max="24" value="${val}" placeholder="·"
-                                            onchange="setWorkCardHour('${d.iso}', '${lvl}', 'P', this.value)"
-                                            class="w-full pl-4 pr-1 py-1 rounded-lg bg-slate-900/95 border border-white/15 text-center font-mono text-xs font-bold text-white focus:border-amber-400 focus:outline-none">
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-                        ${dayZSum > 0 ? `<div class="text-[9px] font-mono font-bold text-amber-300 mt-0.5">+${wcFmtNum(dayZSum)}h Z</div>` : ''}
-                    ` : `
-                        <div class="py-6 text-xs font-extrabold text-slate-300">${st}</div>
-                    `;
+                    const isWork = st === 'WORK';
+                    const stBadge = st === 'WORK'
+                        ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-extrabold">Praca</span>'
+                        : `<span class="px-1.5 py-0.5 rounded bg-rose-500/30 text-rose-200 text-[9px] font-extrabold">${st}</span>`;
 
                     return `
-                        <div class="p-1.5 rounded-2xl bg-slate-950/80 border ${st === 'WORK' ? 'border-white/15' : 'border-amber-400/40'} flex flex-col items-center gap-1">
-                            <div class="text-[10px] font-extrabold text-slate-200">${dayShort} <span class="font-normal text-slate-400">${d.shortDate.slice(0, 2)}</span></div>
-                            <button type="button" onclick="cycleWorkCardDayStatus('${d.iso}')" class="w-full py-0.5 rounded-lg text-[10px] font-extrabold border ${stBadge.cls} transition" title="Dotknij, aby zmienić status (Praca / W / L4 / ODD)">
-                                ${stBadge.label}
+                        <div class="p-1.5 rounded-xl ${isWork ? 'bg-slate-950/80 border border-white/15' : 'bg-rose-950/40 border border-rose-500/35'} flex flex-col gap-1">
+                            <button type="button" onclick="cycleWorkCardStatus('${d.iso}')" class="w-full text-center flex flex-col items-center gap-0.5">
+                                <span class="text-[10px] font-extrabold text-white">${dayNamesShort[d.dayNumber]} <span class="font-mono font-normal text-slate-400">${d.shortDate.slice(0,2)}</span></span>
+                                ${stBadge}
                             </button>
-                            ${inputsHtml}
+                            <div class="space-y-1 mt-0.5">
+                                ${WC_LEVELS.map(lvl => {
+                                    const val = bucket.hours[`${d.iso}_${lvl}_P`] || '';
+                                    const lvlColor = lvl === 'l' ? 'text-sky-300' : (lvl === 'u' ? 'text-emerald-300' : 'text-rose-300');
+                                    return `
+                                        <div class="relative flex items-center">
+                                            <span class="absolute left-1 text-[9px] font-extrabold uppercase ${lvlColor} pointer-events-none">${lvl}</span>
+                                            <input type="number" step="0.5" min="0" max="24" value="${val}" placeholder="·"
+                                                ${!isWork ? 'disabled' : ''}
+                                                onchange="setWorkCardHour('${d.iso}', '${lvl}', 'P', this.value)"
+                                                class="w-full pl-3.5 pr-0.5 py-0.5 rounded bg-slate-900/95 border border-white/10 text-center font-mono text-[11px] font-bold text-white disabled:opacity-35 focus:border-amber-400 focus:outline-none">
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
                         </div>
                     `;
                 }).join('');
 
-                weeksHtml += `
-                    <div class="frost-card rounded-3xl p-3.5 space-y-2.5 border-white/15">
-                        <!-- Nagłówek tygodnia -->
+                return `
+                    <div class="frost-card rounded-3xl p-3.5 space-y-2.5">
                         <div class="flex items-center justify-between gap-2">
                             <div>
-                                <div class="text-xs font-extrabold text-white">Tydzień ${wIdx + 1}: <span class="text-amber-300 font-mono">${week.label}</span></div>
-                                <div class="text-[11px] text-slate-300 mt-0.5">
-                                    Norma: <strong class="text-blue-300">${normText}</strong> (${calc.activeDays}/5 dni) • Z planu: <strong class="text-white">${wcFmtNum(calc.realizedP)}h</strong>
-                                </div>
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Tydzień ${wIdx + 1}</span>
+                                <span class="font-mono text-xs font-bold text-white ml-1.5">${week.label}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 text-[10px] font-mono font-bold">
+                                <span class="px-2 py-0.5 rounded-lg bg-blue-500/20 text-blue-200 border border-blue-400/30">E:${wcFmtNum(res.totalE)}</span>
+                                <span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">P:${wcFmtNum(res.totalP)}</span>
+                                ${weekZSum > 0 ? `<span class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-200 border border-amber-400/30">Z:${wcFmtNum(weekZSum)}</span>` : ''}
                             </div>
                         </div>
-
-                        <!-- Siatka 5 dni z wyraźnymi wierszami l / u / g -->
-                        <div class="grid grid-cols-5 gap-1.5">
-                            ${daysGridHtml}
+                        <div class="grid grid-cols-5 gap-1">
+                            ${daysHtml}
                         </div>
-
-                        <!-- Wyliczony wynik tygodnia -->
-                        <div class="grid grid-cols-3 gap-2 pt-1 border-t border-white/10 text-center text-xs">
-                            <div class="py-1.5 px-2 rounded-xl bg-blue-500/15 border border-blue-400/25">
-                                <span class="text-[10px] text-blue-300 block">Etat (E)</span>
-                                <strong class="font-mono text-sm text-white">${wcFmtNum(calc.totalE)}h</strong>
-                            </div>
-                            <div class="py-1.5 px-2 rounded-xl bg-emerald-500/15 border border-emerald-400/25">
-                                <span class="text-[10px] text-emerald-300 block">Ponadw. (P)</span>
-                                <strong class="font-mono text-sm text-emerald-200">${wcFmtNum(calc.totalP)}h</strong>
-                            </div>
-                            <div class="py-1.5 px-2 rounded-xl bg-amber-500/15 border border-amber-400/25">
-                                <span class="text-[10px] text-amber-300 block">Zastęp. (Z)</span>
-                                <strong class="font-mono text-sm text-amber-200">${wcFmtNum(weekSumZ)}h</strong>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            });
-
-            document.getElementById('wc-weeks-container').innerHTML = weeksHtml;
-
-            // Aktualizacja podsumowania miesięcznego
-            const totE = wcRound2(sumMonth.l.E + sumMonth.u.E + sumMonth.g.E);
-            const totP = wcRound2(sumMonth.l.P + sumMonth.u.P + sumMonth.g.P);
-            const totZ = wcRound2(sumMonth.l.Z + sumMonth.u.Z + sumMonth.g.Z);
-            const grandTotal = wcRound2(totE + totP + totZ);
-
-            document.getElementById('wc-sum-E').textContent = `${wcFmtNum(totE)}h`;
-            document.getElementById('wc-sum-P').textContent = `${wcFmtNum(totP)}h`;
-            document.getElementById('wc-sum-Z').textContent = `${wcFmtNum(totZ)}h`;
-            document.getElementById('wc-total-all-badge').textContent = `Razem: ${wcFmtNum(grandTotal)}h`;
-
-            document.getElementById('wc-summary-levels-body').innerHTML = WC_LEVELS.map(lvl => `
-                <tr>
-                    <td class="py-2 px-2.5 text-left font-sans font-bold text-slate-200">${WC_LEVEL_LABELS[lvl]}</td>
-                    <td class="py-2 px-2 font-bold text-blue-200">${wcFmtNum(sumMonth[lvl].E)}</td>
-                    <td class="py-2 px-2 font-bold text-emerald-200">${wcFmtNum(sumMonth[lvl].P)}</td>
-                    <td class="py-2 px-2 font-bold text-amber-200">${wcFmtNum(sumMonth[lvl].Z)}</td>
-                </tr>
-            `).join('');
-
-            renderWorkCardZList(weeks, bucket);
-        }
-
-        function renderWorkCardZList(weeks, bucket) {
-            const container = document.getElementById('wc-z-list-container');
-            const entries = [];
-
-            weeks.forEach(w => {
-                w.days.forEach(d => {
-                    if (!d.inMonth) return;
-                    WC_LEVELS.forEach(lvl => {
-                        const val = parseFloat(bucket.hours[`${d.iso}_${lvl}_Z`]) || 0;
-                        if (val > 0) {
-                            entries.push({ iso: d.iso, dateObj: d.date, lvl, hours: val });
-                        }
-                    });
-                });
-            });
-
-            if (entries.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-4 px-3 rounded-2xl bg-slate-950/50 border border-dashed border-amber-400/25 text-xs text-slate-300">
-                        Brak wpisanych zastępstw (Z) w tym miesiącu. Kliknij <strong>„+ Dodaj Z”</strong> lub wczytaj je z planu.
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = entries.map(item => {
-                const dateFormatted = item.dateObj.toLocaleDateString('pl-PL', { weekday: 'short', day: '2-digit', month: '2-digit' });
-                return `
-                    <div class="flex items-center justify-between p-3 rounded-2xl bg-amber-950/45 border border-amber-400/30 gap-2">
-                        <div class="flex items-center gap-2.5">
-                            <span class="px-2 py-1 rounded-lg bg-amber-400 text-slate-950 font-mono text-xs font-extrabold uppercase">${item.lvl}</span>
-                            <div>
-                                <div class="text-xs font-bold text-white capitalize">${dateFormatted}</div>
-                                <div class="text-[11px] text-amber-200/85">${WC_LEVEL_LABELS[item.lvl]}</div>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <input type="number" step="0.5" min="0" max="15" value="${item.hours}"
-                                onchange="setWorkCardHour('${item.iso}', '${item.lvl}', 'Z', this.value)"
-                                class="w-16 py-1 px-2 rounded-xl bg-slate-950 border border-amber-400/40 text-center font-mono text-xs font-extrabold text-amber-200 focus:outline-none">
-                            <button type="button" onclick="setWorkCardHour('${item.iso}', '${item.lvl}', 'Z', 0)" class="p-1.5 text-slate-400 hover:text-rose-300" title="Usuń">✕</button>
+                        <div class="flex justify-between items-center text-[10px] text-slate-400 pt-0.5 px-1">
+                            <span>Norma: <strong class="text-slate-200 font-mono">${wcFmtNum(res.roundedNorm)}h</strong> (${res.activeDays}/5 dni)</span>
+                            <span>Zrealizowano z planu: <strong class="text-white font-mono">${wcFmtNum(res.realizedP)}h</strong></span>
                         </div>
                     </div>
                 `;
             }).join('');
-        }
 
-        function selectWcZModalLevel(lvl) {
-            wcZModalLevel = lvl;
-            WC_LEVELS.forEach(x => {
-                const btn = document.getElementById(`wc-z-lvl-${x}`);
-                if (x === lvl) {
-                    btn.className = 'py-2.5 rounded-xl text-xs font-extrabold border border-amber-300 bg-amber-400/30 text-amber-100 transition';
-                } else {
-                    btn.className = 'py-2.5 rounded-xl text-xs font-bold border border-white/10 bg-slate-900/70 text-slate-400 transition';
-                }
-            });
-        }
+            document.getElementById('wc-sum-E').textContent = wcFmtNum(monthTotalE);
+            document.getElementById('wc-sum-P').textContent = wcFmtNum(monthTotalP);
+            document.getElementById('wc-sum-Z').textContent = wcFmtNum(monthTotalZ);
+            document.getElementById('wc-total-all-badge').textContent = `Razem: ${wcFmtNum(wcRound2(monthTotalE + monthTotalP + monthTotalZ))}h`;
 
-        function openWcZModal() {
-            const wc = appState.workCard;
-            const weeks = getWorkCardWeeks(wc.year, wc.month);
-            const daySelect = document.getElementById('wc-z-day-select');
+            const levelsBody = document.getElementById('wc-summary-levels-body');
+            levelsBody.innerHTML = WC_LEVELS.map(lvl => `
+                <tr>
+                    <td class="py-1.5 px-2.5 text-left font-sans font-bold text-slate-200">${WC_LEVEL_LABELS[lvl]}</td>
+                    <td class="py-1.5 px-2 text-blue-200 font-bold">${wcFmtNum(monthByLevel[lvl].E)}</td>
+                    <td class="py-1.5 px-2 text-emerald-200 font-bold">${wcFmtNum(monthByLevel[lvl].P)}</td>
+                    <td class="py-1.5 px-2 text-amber-200 font-bold">${wcFmtNum(monthByLevel[lvl].Z)}</td>
+                </tr>
+            `).join('');
 
-            const options = [];
-            weeks.forEach(w => {
-                w.days.forEach(d => {
-                    if (!d.inMonth) return;
-                    const label = d.date.toLocaleDateString('pl-PL', { weekday: 'long', day: '2-digit', month: '2-digit' });
-                    options.push(`<option value="${d.iso}">${label}</option>`);
-                });
-            });
-            daySelect.innerHTML = options.join('');
-            selectWcZModalLevel(wc.priority && wc.priority !== 'seq' ? wc.priority : 'u');
-            document.getElementById('wc-z-hours-input').value = '1';
-            openModal('wc-z-modal');
-        }
-
-        function saveWcZEntry() {
-            const iso = document.getElementById('wc-z-day-select').value;
-            const hrs = parseFloat(document.getElementById('wc-z-hours-input').value) || 0;
-            if (!iso || hrs <= 0) {
-                showToast('Podaj poprawną liczbę godzin zastępstwa!');
-                return;
-            }
-            const bucket = getWorkCardBucket(appState.workCard.year, appState.workCard.month);
-            const key = `${iso}_${wcZModalLevel}_Z`;
-            const existing = parseFloat(bucket.hours[key]) || 0;
-            bucket.hours[key] = wcRound2(existing + hrs);
-
-            saveState();
-            closeModal('wc-z-modal');
-            renderWorkCard();
-            showToast(`Dodano ${wcFmtNum(hrs)}h zastępstwa (${wcZModalLevel}) 📋`);
+            renderWcZList(weeks, bucket);
         }
 
         function changeWorkCardPeriod() {
@@ -3182,56 +3266,206 @@
         }
 
         function updateWorkCardParams() {
-            appState.workCard.etat = parseFloat(document.getElementById('wc-etat-input').value) || 18;
-            appState.workCard.overtimeCap = parseFloat(document.getElementById('wc-cap-input').value) || 0;
-            appState.workCard.priority = document.getElementById('wc-prio-select').value || 'u';
+            const etat = parseFloat(document.getElementById('wc-etat-input').value);
+            const cap = parseFloat(document.getElementById('wc-cap-input').value);
+            const prio = document.getElementById('wc-prio-select').value;
+            if (!isNaN(etat) && etat > 0) appState.workCard.etat = etat;
+            if (!isNaN(cap) && cap >= 0) appState.workCard.overtimeCap = cap;
+            appState.workCard.priority = prio;
             saveState();
             renderWorkCard();
         }
 
-        function setWorkCardActiveLevel(lvl) {
-            const bucket = getWorkCardBucket(appState.workCard.year, appState.workCard.month);
-            bucket.activeLevelTab = lvl;
-            saveState();
-            renderWorkCard();
-        }
-
-        function cycleWorkCardDayStatus(iso) {
+        function cycleWorkCardStatus(iso) {
             const bucket = getWorkCardBucket(appState.workCard.year, appState.workCard.month);
             const cur = bucket.statuses[iso] || 'WORK';
             const next = WC_STATUS_CYCLE[(WC_STATUS_CYCLE.indexOf(cur) + 1) % WC_STATUS_CYCLE.length];
-            bucket.statuses[iso] = next;
-            saveState();
-            renderWorkCard();
-        }
-
-        function setWorkCardHour(iso, lvl, kind, val) {
-            const bucket = getWorkCardBucket(appState.workCard.year, appState.workCard.month);
-            const num = parseFloat(val);
-            if (!val || isNaN(num) || num <= 0) {
-                delete bucket.hours[`${iso}_${lvl}_${kind}`];
+            if (next === 'WORK') {
+                delete bucket.statuses[iso];
             } else {
-                bucket.hours[`${iso}_${lvl}_${kind}`] = num;
+                bucket.statuses[iso] = next;
             }
             saveState();
             renderWorkCard();
         }
 
-        function autoFillWorkCardFromPlan() {
+        function renderWcZList(weeks, bucket) {
+            const container = document.getElementById('wc-z-list-container');
+            if (!container) return;
+            const entries = [];
+            weeks.forEach(w => {
+                w.days.forEach(d => {
+                    if (!d.inMonth) return;
+                    WC_LEVELS.forEach(lvl => {
+                        const val = parseFloat(bucket.hours[`${d.iso}_${lvl}_Z`]) || 0;
+                        if (val > 0) {
+                            entries.push({ iso: d.iso, shortDate: d.shortDate, dayNumber: d.dayNumber, lvl, val });
+                        }
+                    });
+                });
+            });
+
+            if (entries.length === 0) {
+                container.innerHTML = `<div class="text-center py-3 px-2 rounded-2xl bg-slate-950/50 border border-dashed border-amber-400/25 text-xs text-slate-300">Brak wpisanych zastępstw (Z) w tym miesiącu.</div>`;
+                return;
+            }
+
+            container.innerHTML = entries.map(e => `
+                <div class="flex items-center justify-between p-2.5 rounded-2xl bg-amber-950/40 border border-amber-400/30">
+                    <div class="flex items-center gap-2 text-xs">
+                        <span class="font-mono font-bold text-amber-200">${e.shortDate} (${DAY_SHORT[e.dayNumber]})</span>
+                        <span class="px-2 py-0.5 rounded-full bg-slate-900 text-amber-300 font-extrabold uppercase text-[10px]">${WC_LEVEL_LABELS[e.lvl]}</span>
+                        <span class="font-mono font-extrabold text-white">${wcFmtNum(e.val)} godz.</span>
+                    </div>
+                    <button type="button" onclick="setWorkCardHour('${e.iso}', '${e.lvl}', 'Z', 0)" class="p-1.5 text-slate-400 hover:text-rose-300 text-xs">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function openWcZModal() {
+            const wc = appState.workCard;
+            const weeks = getWorkCardWeeks(wc.year, wc.month);
+            const sel = document.getElementById('wc-z-day-select');
+            const options = [];
+            weeks.forEach(w => {
+                w.days.forEach(d => {
+                    if (d.inMonth) {
+                        options.push(`<option value="${d.iso}">${d.shortDate}.${wc.year} (${DAY_NAMES[d.dayNumber]})</option>`);
+                    }
+                });
+            });
+            sel.innerHTML = options.join('');
+            selectWcZModalLevel((wc.priority && wc.priority !== 'seq') ? wc.priority : 'u');
+            document.getElementById('wc-z-hours-input').value = '1';
+            openModal('wc-z-modal');
+        }
+
+        function selectWcZModalLevel(lvl) {
+            wcZModalLevel = lvl;
+            ['l', 'u', 'g'].forEach(c => {
+                const btn = document.getElementById(`wc-z-lvl-${c}`);
+                if (c === lvl) {
+                    btn.className = 'py-2.5 rounded-xl text-xs font-extrabold border border-amber-300 bg-amber-400/25 text-amber-200 transition';
+                } else {
+                    btn.className = 'py-2.5 rounded-xl text-xs font-bold border border-white/10 bg-slate-900/70 text-slate-400 transition';
+                }
+            });
+        }
+
+        function saveWcZEntry() {
+            const iso = document.getElementById('wc-z-day-select').value;
+            const hrs = parseFloat(document.getElementById('wc-z-hours-input').value);
+            if (!iso || isNaN(hrs) || hrs <= 0) {
+                showToast('Podaj poprawną liczbę godzin zastępstwa!');
+                return;
+            }
+            const bucket = getWorkCardBucket(appState.workCard.year, appState.workCard.month);
+            const cur = parseFloat(bucket.hours[`${iso}_${wcZModalLevel}_Z`]) || 0;
+            bucket.hours[`${iso}_${wcZModalLevel}_Z`] = wcRound2(cur + hrs);
+            saveState();
+            closeModal('wc-z-modal');
+            renderWorkCard();
+            showToast('Dodano zastępstwo (Z) do karty pracy 📋');
+        }
+
+        function setWorkCardHour(iso, lvl, kind, val) {
+            const bucket = getWorkCardBucket(appState.workCard.year, appState.workCard.month);
+            const key = `${iso}_${lvl}_${kind}`;
+            const num = parseFloat(val);
+            if (!val || isNaN(num) || num <= 0) {
+                delete bucket.hours[key];
+            } else {
+                bucket.hours[key] = num;
+            }
+            saveState();
+            renderWorkCard();
+        }
+
+        function ensureBaseWeekStructure() {
+            if (!appState.workCard.baseWeek) {
+                appState.workCard.baseWeek = {
+                    1: { l: 0, u: 0, g: 0 },
+                    2: { l: 0, u: 0, g: 0 },
+                    3: { l: 0, u: 0, g: 0 },
+                    4: { l: 0, u: 0, g: 0 },
+                    5: { l: 0, u: 0, g: 0 }
+                };
+            }
+            for (let d = 1; d <= 5; d++) {
+                if (!appState.workCard.baseWeek[d]) {
+                    appState.workCard.baseWeek[d] = { l: 0, u: 0, g: 0 };
+                }
+            }
+            return appState.workCard.baseWeek;
+        }
+
+        function renderBaseWeekGrid() {
+            const grid = document.getElementById('wc-base-week-grid');
+            if (!grid) return;
+            const baseWeek = ensureBaseWeekStructure();
+            const dayLabels = ['PN', 'WT', 'ŚR', 'CZW', 'PT'];
+
+            grid.innerHTML = [1, 2, 3, 4, 5].map((dayNum, idx) => {
+                const dayData = baseWeek[dayNum];
+                const daySum = wcRound2((dayData.l || 0) + (dayData.u || 0) + (dayData.g || 0));
+                return `
+                    <div class="p-1.5 rounded-2xl bg-slate-950/85 border border-emerald-400/25 flex flex-col items-center gap-1">
+                        <div class="text-[10px] font-extrabold text-emerald-200">${dayLabels[idx]}</div>
+                        <div class="w-full space-y-1">
+                            ${WC_LEVELS.map(lvl => {
+                                const val = dayData[lvl] > 0 ? dayData[lvl] : '';
+                                const lvlColor = lvl === 'l' ? 'text-sky-300' : (lvl === 'u' ? 'text-emerald-300' : 'text-rose-300');
+                                return `
+                                    <div class="relative flex items-center">
+                                        <span class="absolute left-1.5 text-[10px] font-extrabold uppercase ${lvlColor} pointer-events-none">${lvl}</span>
+                                        <input type="number" step="0.5" min="0" max="24" value="${val}" placeholder="·"
+                                            onchange="setBaseWeekHour(${dayNum}, '${lvl}', this.value)"
+                                            class="w-full pl-4 pr-1 py-1 rounded-lg bg-slate-900/95 border border-white/15 text-center font-mono text-xs font-bold text-white focus:border-emerald-400 focus:outline-none">
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                        <div class="text-[9px] font-mono font-bold ${daySum > 0 ? 'text-amber-300' : 'text-slate-500'}">${wcFmtNum(daySum)}h</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setBaseWeekHour(dayNum, lvl, val) {
+            const baseWeek = ensureBaseWeekStructure();
+            const num = parseFloat(val);
+            baseWeek[dayNum][lvl] = (!val || isNaN(num) || num <= 0) ? 0 : num;
+            saveState();
+            renderBaseWeekGrid();
+        }
+
+        function importBaseWeekFromPlan() {
+            const baseWeek = ensureBaseWeekStructure();
+
+            for (let d = 1; d <= 5; d++) {
+                baseWeek[d] = { l: 0, u: 0, g: 0 };
+            }
+
+            appState.lessons.forEach(l => {
+                if (l.day >= 1 && l.day <= 5) {
+                    const lvl = ['l', 'u', 'g'].includes(l.level) ? l.level : 'u';
+                    const durMins = Math.max(45, timeToMinutes(l.end) - timeToMinutes(l.start));
+                    const hrs = Math.max(1, Math.round((durMins / 45) * 2) / 2);
+                    baseWeek[l.day][lvl] = wcRound2(baseWeek[l.day][lvl] + hrs);
+                }
+            });
+
+            saveState();
+            renderBaseWeekGrid();
+            showToast('Wczytano bazę l / u / g z Twojego Planu! 📥');
+        }
+
+        function applyBaseWeekToMonth() {
             const wc = appState.workCard;
             const bucket = getWorkCardBucket(wc.year, wc.month);
             const weeks = getWorkCardWeeks(wc.year, wc.month);
-            const targetLvl = (wc.priority && wc.priority !== 'seq') ? wc.priority : 'u';
-
-            // Liczymy ile zajęć przypada na każdy dzień tygodnia (1..5) w Twoim wpisanym planie
-            const hoursByWeekday = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-            appState.lessons.forEach(l => {
-                if (l.day >= 1 && l.day <= 5) {
-                    const durMins = Math.max(45, timeToMinutes(l.end) - timeToMinutes(l.start));
-                    const hrs = Math.max(1, Math.round((durMins / 45) * 2) / 2);
-                    hoursByWeekday[l.day] = wcRound2(hoursByWeekday[l.day] + hrs);
-                }
-            });
+            const baseWeek = ensureBaseWeekStructure();
+            const defaultSubLvl = (wc.priority && wc.priority !== 'seq') ? wc.priority : 'u';
 
             bucket.hours = {};
             bucket.statuses = {};
@@ -3239,63 +3473,30 @@
             weeks.forEach(week => {
                 week.days.forEach(d => {
                     if (!d.inMonth) return;
-                    const planHrs = hoursByWeekday[d.dayNumber] || 0;
-                    if (planHrs > 0) {
-                        bucket.hours[`${d.iso}_${targetLvl}_P`] = planHrs;
-                    }
+                    const tpl = baseWeek[d.dayNumber] || { l: 0, u: 0, g: 0 };
+                    WC_LEVELS.forEach(lvl => {
+                        if (tpl[lvl] > 0) {
+                            bucket.hours[`${d.iso}_${lvl}_P`] = tpl[lvl];
+                        }
+                    });
 
-                    // Sprawdzamy, czy w tym dniu wpisano zastępstwo lub oddelegowanie w zakładce "Rok"
+                    // Uwzględniamy również oddelegowania i zastępstwa wpisane w zakładce "Rok"
                     const daySubs = appState.substitutions.filter(s => s.date === d.iso);
-                    const hasDelegation = daySubs.some(s => s.type === 'oddelegowanie');
-                    if (hasDelegation) {
+                    if (daySubs.some(s => s.type === 'oddelegowanie')) {
                         bucket.statuses[d.iso] = 'ODD';
                     }
                     const subHrs = daySubs
                         .filter(s => s.type === 'zastepstwo')
                         .reduce((acc, s) => acc + (Number(s.hours) || 0), 0);
                     if (subHrs > 0) {
-                        bucket.hours[`${d.iso}_${targetLvl}_Z`] = subHrs;
+                        bucket.hours[`${d.iso}_${defaultSubLvl}_Z`] = subHrs;
                     }
                 });
             });
 
             saveState();
             renderWorkCard();
-            showToast(`Wczytano godziny z planu i zastępstw na stopień "${targetLvl}" ⚡`);
-        }
-
-        function copyWorkCardFirstWeek() {
-            const wc = appState.workCard;
-            const bucket = getWorkCardBucket(wc.year, wc.month);
-            const weeks = getWorkCardWeeks(wc.year, wc.month);
-            if (weeks.length < 2) return;
-
-            const templateByDayIdx = {};
-            weeks[0].days.forEach((d, idx) => {
-                if (!d.inMonth) return;
-                templateByDayIdx[idx] = {};
-                WC_LEVELS.forEach(lvl => {
-                    templateByDayIdx[idx][`${lvl}_P`] = bucket.hours[`${d.iso}_${lvl}_P`] || 0;
-                });
-            });
-
-            for (let w = 1; w < weeks.length; w++) {
-                weeks[w].days.forEach((d, idx) => {
-                    if (!d.inMonth || !templateByDayIdx[idx]) return;
-                    WC_LEVELS.forEach(lvl => {
-                        const val = templateByDayIdx[idx][`${lvl}_P`];
-                        if (val > 0) {
-                            bucket.hours[`${d.iso}_${lvl}_P`] = val;
-                        } else {
-                            delete bucket.hours[`${d.iso}_${lvl}_P`];
-                        }
-                    });
-                });
-            }
-
-            saveState();
-            renderWorkCard();
-            showToast('Powielono 1. tydzień na cały miesiąc 📋');
+            showToast('Powielono bazową tygodniówkę na cały miesiąc ⚡');
         }
 
         function clearWorkCardMonth() {
@@ -3371,6 +3572,8 @@
         window.onload = function() {
             setupPWAFeatures();
             loadState();
+            applyThemeUI();
+            renderTodoChecklist();
             loadCloudAccountSession();
             if (cloudAccount && cloudAccount.accountHash) {
                 syncCloudPull(false);
