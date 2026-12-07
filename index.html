@@ -1005,7 +1005,16 @@
 
         function loadState() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
+                // Szukamy danych w aktualnym kluczu oraz starszych wersjach (migracja bez utraty danych)
+                const keysToTry = [STORAGE_KEY, 'sosw_teacher_festive_v3', 'sosw_teacher_festive_v2', 'sosw_teacher_festive_v1'];
+                let raw = null;
+                for (const k of keysToTry) {
+                    const candidate = localStorage.getItem(k);
+                    if (candidate) {
+                        raw = candidate;
+                        break;
+                    }
+                }
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     appState = { ...appState, ...parsed };
@@ -2384,8 +2393,9 @@
 
             weekDays.forEach(wd => {
                 const row = mData.days[wd.day] || { st: 'P', l: 0, u: 0, g: 0, zl: 0, zu: 0, zg: 0 };
-                if (row.st === 'P' || row.st === 'ODD') workDaysCount++;
+                // Tylko dni Pracy (P) wchodzą do pensum; każdy dzień wolny (W, L4, ODD) odejmuje 1/5 tygodniowego pensum
                 if (row.st === 'P') {
+                    workDaysCount++;
                     lTot += Number(row.l) || 0;
                     uTot += Number(row.u) || 0;
                     gTot += Number(row.g) || 0;
@@ -2395,12 +2405,17 @@
                 zgTot += Number(row.zg) || 0;
             });
 
-            const pensumWeek = Math.round(((etat * workDaysCount) / 5) * 100) / 100;
-            const totalP = lTot + uTot + gTot;
+            // Norma tygodnia = etat * (dni_pracy / 5), czyli -1/5 za każdy dzień wolny / nieobecności
+            const pensumWeek = (etat * workDaysCount) / 5;
+            const totalP = Math.round((lTot + uTot + gTot) * 100) / 100;
 
             let pTarget = 0;
             if (totalP > pensumWeek) {
-                pTarget = Math.min(cap, Math.round((totalP - pensumWeek) * 100) / 100);
+                const rawOvertime = totalP - pensumWeek;
+                // Zasada 0,5 zaokrągla do pełnej godziny ponadwymiarowej w górę (np. 3.5 -> 4, 3.6 -> 4, 3.4 -> 3)
+                const roundedOvertime = Math.floor(rawOvertime + 0.5 + 1e-9);
+                const maxCapWeek = Math.floor(((cap * workDaysCount) / 5) + 0.5 + 1e-9);
+                pTarget = Math.min(maxCapWeek, roundedOvertime);
             }
 
             let pl = 0, pu = 0, pg = 0;
@@ -2426,7 +2441,9 @@
             const eg = Math.max(0, Math.round((gTot - pg) * 100) / 100);
 
             return {
-                workDaysCount, pensumWeek,
+                workDaysCount,
+                pensumWeek: Math.round(pensumWeek * 100) / 100,
+                totalP,
                 el, eu, eg, eSum: Math.round((el + eu + eg) * 100) / 100,
                 pl, pu, pg, pSum: Math.round((pl + pu + pg) * 100) / 100,
                 zl: zlTot, zu: zuTot, zg: zgTot, zSum: Math.round((zlTot + zuTot + zgTot) * 100) / 100
@@ -2488,10 +2505,10 @@
 
                 return `
                     <div class="frost-card rounded-3xl p-4 space-y-3 border-white/15">
-                        <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5 border-b border-white/10 pb-2.5">
                             <div>
                                 <span class="text-xs font-extrabold text-amber-300">Tydzień ${wIdx + 1}</span>
-                                <span class="text-xs text-slate-300 ml-1.5 font-mono">(${rangeText})</span>
+                                <span class="text-xs text-slate-300 ml-1 font-mono">(${rangeText})</span>
                             </div>
                             <div class="flex items-center gap-1.5 text-[11px] font-mono font-bold">
                                 <span class="px-2 py-0.5 rounded-lg bg-blue-500/20 text-blue-200">E:${res.eSum}</span>
