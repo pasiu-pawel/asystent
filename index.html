@@ -4,9 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#0b192c">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Asystent SOSW">
     <title>Asystent Nauczyciela SOSW — Edycja Świąteczna</title>
+    <link id="dynamic-manifest" rel="manifest" href="">
+    <link id="dynamic-apple-icon" rel="apple-touch-icon" href="">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -787,9 +791,20 @@
 
             <!-- Dodatkowe opcje: Ikona na telefonie i zapasowy plik -->
             <div class="pt-2 border-t border-white/10 space-y-2.5 text-xs text-slate-200">
-                <div class="p-3 rounded-2xl bg-slate-900/75 border border-white/10">
-                    <div class="font-bold text-amber-200 mb-0.5">📲 Dodaj ikonę na ekran telefonu</div>
-                    <p class="text-[11px] text-slate-300">Kliknij menu przeglądarki (<strong>⋮</strong> w Chrome lub <strong>Udostępnij</strong> w Safari) → <strong>„Dodaj do ekranu głównego”</strong>.</p>
+                <div class="p-3.5 rounded-2xl bg-gradient-to-br from-amber-500/20 to-emerald-500/15 border border-amber-400/40 space-y-2">
+                    <div class="font-extrabold text-amber-200 flex items-center gap-1.5">
+                        <span>📲</span> Zainstaluj jako aplikację na telefonie
+                    </div>
+                    <p class="text-[11px] text-slate-200 leading-relaxed">
+                        Aplikacja otworzy się <strong>na pełnym ekranie bez paska przeglądarki</strong> i pojawi się jako ikona na pulpicie telefonu:
+                    </p>
+                    <button type="button" id="pwa-install-btn" onclick="triggerPWAInstall()" class="hidden w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-extrabold text-xs shadow-md hover:brightness-110 transition">
+                        ⬇️ Zainstaluj aplikację jednym kliknięciem
+                    </button>
+                    <div id="pwa-manual-hint" class="text-[11px] text-slate-300 bg-slate-950/60 p-2.5 rounded-xl border border-white/10">
+                        • <strong>Android (Chrome):</strong> kliknij <strong>⋮</strong> w prawym górnym rogu → <strong>„Zainstaluj aplikację”</strong> lub <strong>„Dodaj do ekranu głównego”</strong>.<br>
+                        • <strong>iPhone (Safari):</strong> kliknij ikonę <strong>Udostępnij (□↑)</strong> na dole → <strong>„Do ekranu początkowego”</strong>.
+                    </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <button onclick="exportBackupJSON()" class="py-2 px-2 rounded-xl bg-slate-900/90 text-slate-200 text-[11px] font-bold hover:bg-slate-800 border border-white/15">
@@ -3215,8 +3230,69 @@
             showToast('Wyczyszczono kartę dla wybranego miesiąca');
         }
 
+        // ==================== KONFIGURACJA PRAWDZIWEJ APLIKACJI (PWA + PEŁNY EKRAN) ====================
+        let deferredInstallPrompt = null;
+
+        function setupPWAFeatures() {
+            // Generujemy ikonę aplikacji i manifest (tryb standalone = brak paska przeglądarki)
+            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e11d48"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#059669"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="260">🎄</text></svg>`;
+            const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+            const appleIconEl = document.getElementById('dynamic-apple-icon');
+            if (appleIconEl) appleIconEl.href = iconDataUrl;
+
+            const manifestObj = {
+                name: 'Asystent Nauczyciela SOSW',
+                short_name: 'Asystent SOSW',
+                description: 'Plan zajęć, dyżury, zastępstwa i karta pracy nauczyciela SOSW',
+                start_url: window.location.href.split('#')[0],
+                display: 'standalone',
+                orientation: 'portrait',
+                background_color: '#0b192c',
+                theme_color: '#0b192c',
+                icons: [
+                    { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                    { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                ]
+            };
+
+            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+            const manifestUrl = URL.createObjectURL(manifestBlob);
+            const manifestEl = document.getElementById('dynamic-manifest');
+            if (manifestEl) manifestEl.href = manifestUrl;
+
+            // Przechwytujemy natywny przycisk instalacji przeglądarki (Chrome / Edge / Android)
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                const installBtn = document.getElementById('pwa-install-btn');
+                if (installBtn) installBtn.classList.remove('hidden');
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                const installBtn = document.getElementById('pwa-install-btn');
+                if (installBtn) installBtn.classList.add('hidden');
+                showToast('Zainstalowano Asystenta SOSW na telefonie! 🎉');
+            });
+        }
+
+        async function triggerPWAInstall() {
+            if (!deferredInstallPrompt) {
+                showToast('Użyj menu przeglądarki (⋮) → „Zainstaluj aplikację”');
+                return;
+            }
+            deferredInstallPrompt.prompt();
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            if (outcome === 'accepted') {
+                deferredInstallPrompt = null;
+                document.getElementById('pwa-install-btn').classList.add('hidden');
+            }
+        }
+
         // ==================== START APLIKACJI ====================
         window.onload = function() {
+            setupPWAFeatures();
             loadState();
             loadCloudAccountSession();
             if (cloudAccount && cloudAccount.bucketKey) {
